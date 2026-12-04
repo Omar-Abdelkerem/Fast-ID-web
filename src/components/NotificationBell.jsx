@@ -58,9 +58,14 @@ export default function NotificationBell() {
       return;
     }
     loadUnreadCount();
+    const handleSync = () => loadUnreadCount();
+    window.addEventListener("fastid:notifications-changed", handleSync);
     if (usePolling) {
       const timerId = setInterval(loadUnreadCount, 30000);
-      return () => clearInterval(timerId);
+      return () => {
+        clearInterval(timerId);
+        window.removeEventListener("fastid:notifications-changed", handleSync);
+      };
     }
     let hasConnectedOnce = false;
     const stream = new EventSource(getNotificationsStreamUrl(), { withCredentials: true });
@@ -86,7 +91,10 @@ export default function NotificationBell() {
       stream.close();
       setUsePolling(true);
     };
-    return () => stream.close();
+    return () => {
+      stream.close();
+      window.removeEventListener("fastid:notifications-changed", handleSync);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAllowed, userId, usePolling]);
 

@@ -57,7 +57,6 @@ export default function Notifications() {
     try {
       await markNotificationRead(id);
       window.dispatchEvent(new CustomEvent("fastid:notifications-changed"));
-      await loadNotifications();
     } catch (error) {
       toast.error(t("errors." + (error.code || "UNKNOWN")));
     }
@@ -70,7 +69,6 @@ export default function Notifications() {
       await markAllNotificationsRead();
       toast.success(t("notifications.toasts.allRead"));
       window.dispatchEvent(new CustomEvent("fastid:notifications-changed"));
-      await loadNotifications();
     } catch (error) {
       toast.error(t("errors." + (error.code || "UNKNOWN")));
     }
