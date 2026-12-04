@@ -3,6 +3,8 @@
 This checklist defines **every user-facing, security, accessibility, and API contract behaviour** in `Fast-ID-web` that **must be preserved identically** during the beginner-React simplification & restructure. Every checkbox (`- [ ]`) must be verified before the rewrite is signed off.
 
 > **Reference authority:** `docs/Fast_ID_API_Contract.md` (`v1.0.3-mvp`) and the baseline `src/` implementation.
+>
+> **Session 2 note:** written by the interrupted swarm run; spot-checked in session 2 against `lib/api.js`, `lib/auth.jsx`, `App.jsx` and `ApplicationsPage.jsx` and found accurate. Each page's lines are re-checked against the old page before that page is rewritten. Accepted deviations are listed in `REFACTOR_PLAN.md` ("Session 2 review", items 8 and 11): filters/pages move from the URL into component state, and React Query auto-refetch/retry is dropped.
 
 ---
 

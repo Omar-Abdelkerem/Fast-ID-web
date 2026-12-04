@@ -6,6 +6,27 @@
 
 ---
 
+## Session 2 review — corrections that OVERRIDE the rest of this file
+
+This plan was written by the interrupted swarm run. It was re-checked in session 2 against the code and the main prompt.
+The folder tree (§1), endpoint map (§1.2), file mapping (§2) and migration order are accepted. Where anything below
+conflicts with this box, **this box wins**:
+
+1. **No swarm.** `SWARM: no`. One agent migrates page by page (§4 "Phase 3 swarm plan" is cancelled; the folder split stays only as the order of work: public → citizen → admin → agent → shared).
+2. **Data loading = main prompt recipe 5.2**, not "Recipe A": an `async function loadX()` with `try/catch`, called from `useEffect` and again after every change. No `.then/.catch/.finally` chains, no `reloadKey` counter. A plain `let ignore` flag is not used.
+3. **API client = main prompt recipe 5.1**: one axios instance, one response interceptor that returns `response.data` (the whole `{ success, data, meta }` envelope) and rejects with a plain object `{ code, field, details, status, retryAfter }`. No `ApiError` class, no handler registry, no `apiGet/apiPost` wrappers. The interceptor calls simple handlers set by `AuthContext` for `UNAUTHENTICATED`, `PASSWORD_CHANGE_REQUIRED`, `ACCOUNT_DISABLED`, `RATE_LIMITED` (one `if` each). Pages read `result.data` / `result.meta`.
+4. **Bodyless writes** still send `{}` (contract §0.2); query arrays are joined with `,` by the caller (`status: selected.join(",")`) and empty values are left out by the caller — no custom params serializer.
+5. **Downloads**: `api/*.js` functions call `apiClient.get(url, { responseType: "blob" })`; blob error bodies are turned back into the error object inside `utils/download.js` (one short commented function). Filename parsing stays there with a comment explaining each regex.
+6. **Translations = main prompt recipe 5.5**: `t(key)` returns `translations[language][key]` or the key. Values are inserted with `t("x").replace("{name}", value)`. No regex-callback `translate()` and no `??` fallback chains. `localize(value)` stays (API objects `{ ar, en }`), exported from `LanguageContext` as a plain function of the current language.
+7. **Forms**: up to 8 fields → one `useState` per field (recipe 5.3). Bigger forms → one `form` object with a standard `handleInputChange(event)` that uses `event.target.name`. Errors are one `errors` object; server `field`/`details` are copied in by one short loop.
+8. **Role mismatch** keeps today's behaviour: `ProtectedRoute` renders `<Forbidden />` inside the user's own layout in place (URL does not change). A plain `/forbidden` route is also added.
+9. **`RootErrorBoundary` stays** (the one allowed class component, main prompt §1.3). It moves to `src/components/RootErrorBoundary.jsx`.
+10. **Notification sync** between the bell and the pages: a browser `CustomEvent("fastid:notifications-changed")` is accepted (plain DOM API, commented), because a 4th context is not allowed.
+11. **Lost React Query extras (accepted, recorded)**: automatic refetch on window focus, 30 s stale cache and automatic retries are dropped. Pages reload when opened and after each action. Filters no longer survive a page refresh (filters live in `useState`, main prompt §6).
+12. **Dev-only pages** `DevUiPage` and `DevLoginPage` are deleted; mock mode keeps `mock/DevRoleBar.jsx`.
+
+---
+
 ## 0. Non-Negotiable Simplicity Rules & Hard Budgets
 
 Every target file created in Phases 2–5 must obey these rules without exception:
