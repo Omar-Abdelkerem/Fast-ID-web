@@ -19,7 +19,7 @@ export function mockGetStaff(params) {
 export function mockCreateStaff(body) {
   const lowerEmail = String(body.email || "").trim().toLowerCase();
   if (db.users.some((item) => item.email.toLowerCase() === lowerEmail)) {
-    return mockFail("EMAIL_TAKEN", 409, { field: "email" });
+    return mockFail("EMAIL_ALREADY_REGISTERED", 409, { field: "email" });
   }
   const now = new Date().toISOString();
   const created = {
@@ -61,7 +61,11 @@ export function mockGetCitizens(params) {
     const query = String(params.q).toLowerCase();
     list = list.filter((item) => item.fullName.toLowerCase().includes(query) || item.email.toLowerCase().includes(query));
   }
-  const masked = list.map((item) => ({ ...item, nationalIdMasked: maskNationalId(item.nationalId) }));
+  const masked = list.map((item) => {
+    const copy = { ...item, nationalIdMasked: maskNationalId(item.nationalId) };
+    delete copy.nationalId;
+    return copy;
+  });
   return paginateItems(masked, params);
 }
 
@@ -86,11 +90,11 @@ export function mockGetAuditLogs(params) {
 }
 
 export function mockGetAdminStats() {
-  const byStatus = {};
+  const byStatus = { SUBMITTED: 0, UNDER_REVIEW: 0, APPROVED: 0, REJECTED: 0, OUT_FOR_DELIVERY: 0, DELIVERED: 0, CANCELLED: 0 };
   for (const app of db.applications) {
     if (app.status !== "DRAFT") byStatus[app.status] = (byStatus[app.status] || 0) + 1;
   }
-  const deliveriesByStatus = {};
+  const deliveriesByStatus = { PENDING_ASSIGNMENT: 0, ASSIGNED: 0, OUT_FOR_DELIVERY: 0, DELIVERED: 0, FAILED_ATTEMPT: 0 };
   for (const delivery of db.deliveries) {
     deliveriesByStatus[delivery.status] = (deliveriesByStatus[delivery.status] || 0) + 1;
   }

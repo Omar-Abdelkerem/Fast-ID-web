@@ -21,12 +21,12 @@ export function mockGetAdminService(id) {
 export function mockGetAdminServiceVersion(id, version) {
   const found = db.adminServices.find((item) => item.id === id);
   if (!found || !found.versions[version]) return mockFail("SERVICE_VERSION_NOT_FOUND", 404);
-  return mockOk({ version: Number(version), ...found.versions[version] });
+  return mockOk({ version: Number(version), publishedAt: found.publishedAt, definition: found.versions[version] });
 }
 
 export function mockCreateAdminService(body) {
   if (db.adminServices.some((item) => item.id === body.id)) {
-    return mockFail("SERVICE_ID_TAKEN", 409, { field: "id" });
+    return mockFail("SERVICE_ALREADY_EXISTS", 409, { field: "id" });
   }
   const now = new Date().toISOString();
   const draft = { ...body };
@@ -58,6 +58,9 @@ export function mockUpdateAdminService(id, body) {
 export function mockPublishAdminService(id) {
   const found = db.adminServices.find((item) => item.id === id);
   if (!found) return mockFail("SERVICE_NOT_FOUND", 404);
+  if (found.availability === "PUBLISHED" && !found.hasUnpublishedChanges) {
+    return mockFail("NO_CHANGES_TO_PUBLISH", 409);
+  }
   const now = new Date().toISOString();
   const nextVersion = (found.publishedVersion || 0) + 1;
   found.availability = "PUBLISHED";
@@ -76,6 +79,7 @@ export function mockPublishAdminService(id) {
 export function mockUnpublishAdminService(id) {
   const found = db.adminServices.find((item) => item.id === id);
   if (!found) return mockFail("SERVICE_NOT_FOUND", 404);
+  if (found.availability !== "PUBLISHED") return mockFail("SERVICE_NOT_PUBLISHED", 409);
   found.availability = "UNPUBLISHED";
   found.updatedAt = new Date().toISOString();
   db.services = db.services.filter((item) => item.id !== id);
@@ -85,7 +89,10 @@ export function mockUnpublishAdminService(id) {
 export function mockDeleteAdminService(id) {
   const index = db.adminServices.findIndex((item) => item.id === id);
   if (index === -1) return mockFail("SERVICE_NOT_FOUND", 404);
+  if (db.adminServices[index].publishedVersion !== null) {
+    return mockFail("SERVICE_CANNOT_BE_DELETED", 409);
+  }
   db.adminServices.splice(index, 1);
   db.services = db.services.filter((item) => item.id !== id);
-  return mockOk({ deleted: true });
+  return mockOk({ id: id, deleted: true });
 }
