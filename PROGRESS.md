@@ -1,21 +1,34 @@
 # PROGRESS (refactor/simple-structure)
 
-Read this first when resuming. Update after every page.
+Read this first when resuming. Update after every phase / page.
 
 ## Tags and branches
 - `pre-swarm` = `8659942` (last commit before the swarm, same as `main`).
-- `swarm-snapshot` / branch `wip/swarm-snapshot` = the swarm's only output: `REFACTOR_PLAN.md`, `BEHAVIOUR_CHECKLIST.md`, `docs/FRONTEND_ARCHITECTURE_AND_FLOW.md` (no code was changed by the swarm).
-- Work branch: `refactor/simple-structure` (from `swarm-snapshot`).
+- `swarm-snapshot` / branch `wip/swarm-snapshot` = the swarm's planning docs (`REFACTOR_PLAN.md`, `BEHAVIOUR_CHECKLIST.md`, `docs/FRONTEND_ARCHITECTURE_AND_FLOW.md`).
+- Work branch: `refactor/simple-structure` (pushed to `origin`).
 
 ## Status
 - [x] Step 0 snapshot + tags
-- [x] Phase 0: `REFACTOR_AUDIT.md` (new), `BEHAVIOUR_CHECKLIST.md` (spot-checked, kept)
-- [x] Phase 1: `REFACTOR_PLAN.md` reviewed, corrections box added at the top
-- [ ] **Waiting for the human's "go"** before Phase 2
-- [ ] Phase 2 foundation
-- [ ] Phase 3 pages (public → citizen → admin → agent → shared)
-- [ ] Phase 4 cleanup
-- [ ] Phase 5 verify + docs
+- [x] Phase 0: `REFACTOR_AUDIT.md`, `BEHAVIOUR_CHECKLIST.md`
+- [x] Phase 1: `REFACTOR_PLAN.md` reviewed & approved
+- [x] Phase 2: **Foundation complete, built, linted, committed and pushed**
+  - `src/locales/{ar,en}.js` (1,090 keys each) + `scripts/checkLocales.mjs`
+  - `src/utils/{format,validators,nationalId,roles,download}.js`
+  - `src/api/client.js` + all 15 endpoint modules (`auth`, `reference`, `settings`, `services`, `applications`, `credentials`, `verify`, `notifications`, `adminApplications`, `adminServices`, `adminDeliveries`, `agentDeliveries`, `adminPeople`, `auditLogs`, `adminStats`)
+  - `src/mock/{store,fixtures,servicesData,seedData,authMock,catalogMock,applicationsMock,notificationsMock,adminReviewMock,adminServicesMock,deliveriesMock,adminOpsMock}.js` + `DevRoleBar.jsx`
+  - `src/context/{LanguageContext,ToastContext,AuthContext}.jsx`
+  - `src/components/` (18 clean shared components, all <= 150 lines)
+  - `src/layouts/{PublicLayout,CitizenLayout,AdminLayout,AgentLayout,RoleLayout}.jsx`
+  - `src/pages/{NotFound,Forbidden}.jsx` + 28 Phase 2 placeholder pages
+  - `src/App.jsx` (explicit route table) & `src/main.jsx` (3 contexts + Router)
+- [ ] **Next: Phase 3 — Migrate pages (order: public → citizen → admin → agent → shared)**
+  - Public (9): Landing, Services, ServiceDetail, Login, Register, ForgotPassword, ResetPassword, Verify, VerifyResult
+  - Citizen (4): Applications, ApplicationDetail, Apply, Credentials
+  - Admin (10): Dashboard, ReviewQueue, ReviewDetail, ServicesList, ServiceEditor, Deliveries, Staff, Citizens, AuditLogs, Settings
+  - Agent (2): MyDeliveries, DeliveryDetail
+  - Shared (3): Profile, ChangePassword, Notifications
+- [ ] Phase 4: Cleanup (`npm uninstall` 7 forbidden libraries, delete legacy `src/features`, `src/lib`, `src/i18n`, `src/mocks`, `@/` alias)
+- [ ] Phase 5: End-to-end verification + `CODE_GUIDE.md` (Egyptian Arabic), `MIGRATION_NOTES.md`, `REFACTOR_REPORT.md`, `README.md`
 
 ## Known problems
-- none yet (baseline lint 4 warnings, build OK)
+- None. `node scripts/checkLocales.mjs`, `npm run build`, `npm run build:demo` pass; `npm run lint` has 0 errors and only the 4 pre-existing warnings in legacy `src/features/*` (to be deleted in Phase 3/4).

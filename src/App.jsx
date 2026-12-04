@@ -1,305 +1,108 @@
-import { useCallback } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
-import { useTranslation } from "react-i18next";
-import { AuthProvider, RequireAuth, RequireRole, useAuth } from "@/lib/auth";
-import { PageHeader, Spinner, useToast } from "@/components";
-import { DevUiPage } from "@/components/DevUiPage";
-import {
-  AdminLayout,
-  AgentLayout,
-  CitizenLayout,
-  PublicLayout,
-  SharedLayout,
-} from "@/layouts";
-import { DevLoginPage } from "@/pages/DevLoginPage";
-import { ForbiddenPage } from "@/pages/ForbiddenPage";
-import { NotFoundPage } from "@/pages/NotFoundPage";
+// App.jsx: every route in the app in one plain list. No auto-registration or magic loading.
+// Uses PublicLayout, CitizenLayout, AdminLayout, AgentLayout, RoleLayout and ProtectedRoute.
+import { Outlet, Route, Routes } from "react-router-dom";
+import ProtectedRoute from "./components/ProtectedRoute";
+import AdminLayout from "./layouts/AdminLayout";
+import AgentLayout from "./layouts/AgentLayout";
+import CitizenLayout from "./layouts/CitizenLayout";
+import PublicLayout from "./layouts/PublicLayout";
+import RoleLayout from "./layouts/RoleLayout";
+import Forbidden from "./pages/Forbidden";
+import NotFound from "./pages/NotFound";
+import ForgotPassword from "./pages/public/ForgotPassword";
+import Landing from "./pages/public/Landing";
+import Login from "./pages/public/Login";
+import Register from "./pages/public/Register";
+import ResetPassword from "./pages/public/ResetPassword";
+import ServiceDetail from "./pages/public/ServiceDetail";
+import Services from "./pages/public/Services";
+import Verify from "./pages/public/Verify";
+import VerifyResult from "./pages/public/VerifyResult";
+import ApplicationDetail from "./pages/citizen/ApplicationDetail";
+import Applications from "./pages/citizen/Applications";
+import Apply from "./pages/citizen/Apply";
+import Credentials from "./pages/citizen/Credentials";
+import AuditLogs from "./pages/admin/AuditLogs";
+import Citizens from "./pages/admin/Citizens";
+import Dashboard from "./pages/admin/Dashboard";
+import Deliveries from "./pages/admin/Deliveries";
+import ReviewDetail from "./pages/admin/ReviewDetail";
+import ReviewQueue from "./pages/admin/ReviewQueue";
+import ServiceEditor from "./pages/admin/ServiceEditor";
+import ServicesList from "./pages/admin/ServicesList";
+import Settings from "./pages/admin/Settings";
+import Staff from "./pages/admin/Staff";
+import DeliveryDetail from "./pages/agent/DeliveryDetail";
+import MyDeliveries from "./pages/agent/MyDeliveries";
+import ChangePassword from "./pages/shared/ChangePassword";
+import Notifications from "./pages/shared/Notifications";
+import Profile from "./pages/shared/Profile";
 
-// Auto-discover feature routes from src/features/*/routes.jsx
-const featureRouteModules = import.meta.glob("/src/features/*/routes.jsx", {
-  eager: true,
-});
-
-const featureRoutes = [];
-
-for (const moduleExports of Object.values(featureRouteModules)) {
-  if (Array.isArray(moduleExports.routes)) {
-    for (const route of moduleExports.routes) {
-      if (route && route.path && route.element) {
-        featureRoutes.push(route);
-      }
-    }
-  }
+function PublicShell() {
+  return <PublicLayout><Outlet /></PublicLayout>;
 }
-
-const registeredPaths = new Set(featureRoutes.map((route) => route.path));
-
-function FullPageSpinner() {
-  return (
-    <div className="flex min-h-[50vh] items-center justify-center p-6">
-      <Spinner size="lg" />
-    </div>
-  );
+function CitizenShell() {
+  return <ProtectedRoute role="CITIZEN"><CitizenLayout><Outlet /></CitizenLayout></ProtectedRoute>;
 }
-
-function DevRolePlaceholder({ titleKey }) {
-  const { t } = useTranslation("common");
-  const { user } = useAuth();
-  return (
-    <div className="space-y-4">
-      <PageHeader
-        title={t(titleKey)}
-        subtitle={
-          user
-            ? `${user.fullName} · ${t(`roles.${user.role}`, {
-                defaultValue: user.role,
-              })}`
-            : undefined
-        }
-      />
-      <div className="card text-sm text-muted">{t("states.empty")}</div>
-    </div>
-  );
+function AdminShell() {
+  return <ProtectedRoute role="ADMIN"><AdminLayout><Outlet /></AdminLayout></ProtectedRoute>;
 }
-
-function NotFoundWrapper() {
-  const { isAuthenticated } = useAuth();
-  if (isAuthenticated) {
-    return (
-      <SharedLayout>
-        <NotFoundPage />
-      </SharedLayout>
-    );
-  }
-  return (
-    <PublicLayout>
-      <NotFoundPage />
-    </PublicLayout>
-  );
+function AgentShell() {
+  return <ProtectedRoute role="AGENT"><AgentLayout><Outlet /></AgentLayout></ProtectedRoute>;
 }
-
-function wrapFeatureRoute(route) {
-  const forbiddenFallback = (
-    <SharedLayout>
-      <ForbiddenPage />
-    </SharedLayout>
-  );
-  const loadingFallback = <FullPageSpinner />;
-
-  switch (route.layout) {
-    case "citizen":
-      return (
-        <RequireRole
-          roles={route.roles || ["CITIZEN"]}
-          fallback={forbiddenFallback}
-          loadingFallback={loadingFallback}
-        >
-          <CitizenLayout>{route.element}</CitizenLayout>
-        </RequireRole>
-      );
-    case "admin":
-      return (
-        <RequireRole
-          roles={route.roles || ["ADMIN"]}
-          fallback={forbiddenFallback}
-          loadingFallback={loadingFallback}
-        >
-          <AdminLayout>{route.element}</AdminLayout>
-        </RequireRole>
-      );
-    case "agent":
-      return (
-        <RequireRole
-          roles={route.roles || ["AGENT"]}
-          fallback={forbiddenFallback}
-          loadingFallback={loadingFallback}
-        >
-          <AgentLayout>{route.element}</AgentLayout>
-        </RequireRole>
-      );
-    case "shared":
-      if (Array.isArray(route.roles) && route.roles.length > 0) {
-        return (
-          <RequireRole
-            roles={route.roles}
-            fallback={forbiddenFallback}
-            loadingFallback={loadingFallback}
-          >
-            <SharedLayout>{route.element}</SharedLayout>
-          </RequireRole>
-        );
-      }
-      return (
-        <RequireAuth loadingFallback={loadingFallback}>
-          <SharedLayout>{route.element}</SharedLayout>
-        </RequireAuth>
-      );
-    case "public":
-    default:
-      if (Array.isArray(route.roles) && route.roles.length > 0) {
-        return (
-          <RequireRole
-            roles={route.roles}
-            fallback={forbiddenFallback}
-            loadingFallback={loadingFallback}
-          >
-            <PublicLayout>{route.element}</PublicLayout>
-          </RequireRole>
-        );
-      }
-      return <PublicLayout>{route.element}</PublicLayout>;
-  }
+function SharedShell() {
+  return <ProtectedRoute><RoleLayout><Outlet /></RoleLayout></ProtectedRoute>;
 }
 
 export default function App() {
-  const toast = useToast();
-  const { t } = useTranslation("common");
-
-  const handleNotify = useCallback(
-    ({ type = "error", code, retryAfter }) => {
-      let message;
-      if (
-        code === "RATE_LIMITED" &&
-        typeof retryAfter === "number" &&
-        retryAfter > 0
-      ) {
-        message = t("errors.RATE_LIMITED_WITH_WAIT", { seconds: retryAfter });
-      } else {
-        message = t(`errors.${code}`, { defaultValue: t("errors.UNKNOWN") });
-      }
-
-      if (type === "success") {
-        toast.success(message);
-      } else if (type === "info") {
-        toast.info(message);
-      } else {
-        toast.error(message);
-      }
-    },
-    [t, toast]
-  );
-
-  const forbiddenFallback = (
-    <SharedLayout>
-      <ForbiddenPage />
-    </SharedLayout>
-  );
-  const loadingFallback = <FullPageSpinner />;
-
   return (
-    <AuthProvider onNotify={handleNotify}>
-      <Routes>
-      {featureRoutes.map((route) => (
-        <Route
-          key={route.path}
-          path={route.path}
-          element={wrapFeatureRoute(route)}
-        />
-      ))}
+    <Routes>
+      <Route element={<PublicShell />}>
+        <Route path="/" element={<Landing />} />
+        <Route path="/services" element={<Services />} />
+        <Route path="/services/:serviceId" element={<ServiceDetail />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/verify" element={<Verify />} />
+        <Route path="/verify/:qrToken" element={<VerifyResult />} />
+      </Route>
 
-      {/* Fallbacks before teammate features are merged */}
-      {!registeredPaths.has("/") ? (
-        <Route path="/" element={<Navigate to="/login" replace />} />
-      ) : null}
+      <Route element={<CitizenShell />}>
+        <Route path="/applications" element={<Applications />} />
+        <Route path="/applications/:applicationId" element={<ApplicationDetail />} />
+        <Route path="/apply/:serviceId" element={<Apply />} />
+        <Route path="/credentials" element={<Credentials />} />
+      </Route>
 
-      {!registeredPaths.has("/login") ? (
-        <Route
-          path="/login"
-          element={
-            <PublicLayout>
-              <DevLoginPage />
-            </PublicLayout>
-          }
-        />
-      ) : null}
+      <Route element={<AdminShell />}>
+        <Route path="/admin" element={<Dashboard />} />
+        <Route path="/admin/applications" element={<ReviewQueue />} />
+        <Route path="/admin/applications/:applicationId" element={<ReviewDetail />} />
+        <Route path="/admin/services" element={<ServicesList />} />
+        <Route path="/admin/services/new" element={<ServiceEditor />} />
+        <Route path="/admin/services/:serviceId" element={<ServiceEditor />} />
+        <Route path="/admin/deliveries" element={<Deliveries />} />
+        <Route path="/admin/staff" element={<Staff />} />
+        <Route path="/admin/citizens" element={<Citizens />} />
+        <Route path="/admin/audit-logs" element={<AuditLogs />} />
+        <Route path="/admin/settings" element={<Settings />} />
+      </Route>
 
-      {import.meta.env.DEV ? (
-        <>
-          <Route
-            path="/dev/login"
-            element={
-              <PublicLayout>
-                <DevLoginPage />
-              </PublicLayout>
-            }
-          />
-          <Route
-            path="/dev/ui"
-            element={
-              <PublicLayout>
-                <DevUiPage />
-              </PublicLayout>
-            }
-          />
+      <Route element={<AgentShell />}>
+        <Route path="/agent/deliveries" element={<MyDeliveries />} />
+        <Route path="/agent/deliveries/:deliveryId" element={<DeliveryDetail />} />
+      </Route>
 
-          {!registeredPaths.has("/applications") ? (
-            <Route
-              path="/applications"
-              element={
-                <RequireRole
-                  roles={["CITIZEN"]}
-                  fallback={forbiddenFallback}
-                  loadingFallback={loadingFallback}
-                >
-                  <CitizenLayout>
-                    <DevRolePlaceholder titleKey="nav.applications" />
-                  </CitizenLayout>
-                </RequireRole>
-              }
-            />
-          ) : null}
+      <Route element={<SharedShell />}>
+        <Route path="/profile" element={<Profile />} />
+        <Route path="/change-password" element={<ChangePassword />} />
+        <Route path="/notifications" element={<Notifications />} />
+        <Route path="/forbidden" element={<Forbidden />} />
+      </Route>
 
-          {!registeredPaths.has("/admin") ? (
-            <Route
-              path="/admin"
-              element={
-                <RequireRole
-                  roles={["ADMIN"]}
-                  fallback={forbiddenFallback}
-                  loadingFallback={loadingFallback}
-                >
-                  <AdminLayout>
-                    <DevRolePlaceholder titleKey="nav.admin" />
-                  </AdminLayout>
-                </RequireRole>
-              }
-            />
-          ) : null}
-
-          {!registeredPaths.has("/agent/deliveries") ? (
-            <Route
-              path="/agent/deliveries"
-              element={
-                <RequireRole
-                  roles={["AGENT"]}
-                  fallback={forbiddenFallback}
-                  loadingFallback={loadingFallback}
-                >
-                  <AgentLayout>
-                    <DevRolePlaceholder titleKey="nav.deliveries" />
-                  </AgentLayout>
-                </RequireRole>
-              }
-            />
-          ) : null}
-
-          {!registeredPaths.has("/change-password") ? (
-            <Route
-              path="/change-password"
-              element={
-                <RequireAuth loadingFallback={loadingFallback}>
-                  <SharedLayout>
-                    <DevRolePlaceholder titleKey="nav.changePassword" />
-                  </SharedLayout>
-                </RequireAuth>
-              }
-            />
-          ) : null}
-        </>
-      ) : null}
-
-      <Route path="*" element={<NotFoundWrapper />} />
-      </Routes>
-    </AuthProvider>
+      <Route path="*" element={<NotFound />} />
+    </Routes>
   );
 }

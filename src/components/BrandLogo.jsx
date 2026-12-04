@@ -1,3 +1,6 @@
+// BrandLogo.jsx: the Fast [ID] logo shown in the navigation headers and sidebars.
+// Pass variant="dark" on dark navy backgrounds and variant="light" on white backgrounds.
+
 export function BrandLogo({ variant = "light" }) {
   const isDark = variant === "dark";
 
@@ -16,3 +19,5 @@ export function BrandLogo({ variant = "light" }) {
     </span>
   );
 }
+
+export default BrandLogo;
