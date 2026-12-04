@@ -1,14 +1,15 @@
 // FieldsSection.jsx: list editor for dynamic form fields inside ServiceEditor.
 // Lets admins add, edit, reorder and remove form questions (including SELECT options).
 import { useLanguage } from "../../../context/LanguageContext";
+import { createEmptyField } from "./serviceValidation";
 
 const fieldTypes = ["TEXT", "TEXTAREA", "NUMBER", "DATE", "SELECT", "CHECKBOX"];
 
-export default function FieldsSection({ fields, onChange }) {
+export default function FieldsSection({ fields, error, onChange }) {
   const { t } = useLanguage();
 
   function handleAddField() {
-    onChange([...fields, { key: "", labelAr: "", labelEn: "", type: "TEXT", required: false, options: [] }]);
+    onChange([...fields, createEmptyField()]);
   }
 
   function updateField(index, patch) {
@@ -29,8 +30,9 @@ export default function FieldsSection({ fields, onChange }) {
     <section className="card space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-bold">{t("adminServices.editor.formFields")}</h2>
-        <button type="button" onClick={handleAddField} className="btn-secondary btn-sm">{t("adminServices.editor.addField")}</button>
+        <button type="button" onClick={handleAddField} disabled={fields.length >= 30} className="btn-secondary btn-sm">{t("adminServices.editor.addField")}</button>
       </div>
+      {error ? <p role="alert" className="field-error">{error}</p> : null}
       {fields.length === 0 ? <p className="text-sm text-muted">{t("adminServices.editor.noFields")}</p> : null}
       {fields.map((field, index) => (
         <div key={index} className="space-y-3 rounded-xl border border-line p-4 dark:border-[#2f3670]">
@@ -53,6 +55,29 @@ export default function FieldsSection({ fields, onChange }) {
               </select>
             </div>
           </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div><label className="label">{t("adminServices.editor.helpText")} ({t("adminServices.lang.ar")})</label><input className="input" value={field.helpTextAr || ""} onChange={(e) => updateField(index, { helpTextAr: e.target.value })} /></div>
+            <div><label className="label">{t("adminServices.editor.helpText")} ({t("adminServices.lang.en")})</label><input dir="ltr" className="input text-start" value={field.helpTextEn || ""} onChange={(e) => updateField(index, { helpTextEn: e.target.value })} /></div>
+          </div>
+          {field.type === "TEXT" || field.type === "TEXTAREA" ? (
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div><label className="label">{t("adminServices.editor.validation.minLength")}</label><input type="number" min="0" className="input" value={field.minLength || ""} onChange={(e) => updateField(index, { minLength: e.target.value })} /></div>
+              <div><label className="label">{t("adminServices.editor.validation.maxLength")}</label><input type="number" min="1" className="input" value={field.maxLength || ""} onChange={(e) => updateField(index, { maxLength: e.target.value })} /></div>
+              <div><label className="label">{t("adminServices.editor.validation.pattern")}</label><input dir="ltr" className="input text-start" value={field.pattern || ""} onChange={(e) => updateField(index, { pattern: e.target.value })} /></div>
+            </div>
+          ) : null}
+          {field.type === "NUMBER" ? (
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div><label className="label">{t("adminServices.editor.validation.min")}</label><input type="number" step="any" className="input" value={field.min || ""} onChange={(e) => updateField(index, { min: e.target.value })} /></div>
+              <div><label className="label">{t("adminServices.editor.validation.max")}</label><input type="number" step="any" className="input" value={field.max || ""} onChange={(e) => updateField(index, { max: e.target.value })} /></div>
+            </div>
+          ) : null}
+          {field.type === "DATE" ? (
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div><label className="label">{t("adminServices.editor.validation.minDate")}</label><input type="date" className="input" value={field.minDate || ""} onChange={(e) => updateField(index, { minDate: e.target.value })} /></div>
+              <div><label className="label">{t("adminServices.editor.validation.maxDate")}</label><input type="date" className="input" value={field.maxDate || ""} onChange={(e) => updateField(index, { maxDate: e.target.value })} /></div>
+            </div>
+          ) : null}
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={field.required} onChange={(e) => updateField(index, { required: e.target.checked })} />
             {t("adminServices.editor.required")}

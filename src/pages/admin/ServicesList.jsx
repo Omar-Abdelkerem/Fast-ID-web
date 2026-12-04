@@ -53,6 +53,8 @@ export default function ServicesList() {
       await loadServices();
     } catch (error) {
       toast.error(getErrorText(error.code, t, "adminServices.errors."));
+      setPendingAction(null);
+      await loadServices();
     }
     setIsRunning(false);
   }
@@ -120,8 +122,8 @@ export default function ServicesList() {
         onClose={() => setPendingAction(null)}
         onConfirm={handleConfirmAction}
         isLoading={isRunning}
-        title={pendingAction ? t("adminServices.actions." + pendingAction.type) : ""}
-        message={pendingAction ? localize(pendingAction.service.draft.name) : ""}
+        title={pendingAction ? t("adminServices.confirm." + pendingAction.type + ".title") : ""}
+        message={pendingAction ? t("adminServices.confirm." + pendingAction.type + ".message").replace("{name}", localize(pendingAction.service.draft.name)) : ""}
       />
     </div>
   );

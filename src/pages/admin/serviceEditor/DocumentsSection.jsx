@@ -4,7 +4,7 @@ import { useLanguage } from "../../../context/LanguageContext";
 
 const allMimeTypes = ["image/jpeg", "image/png", "application/pdf"];
 
-export default function DocumentsSection({ documents, onChange }) {
+export default function DocumentsSection({ documents, error, onChange }) {
   const { t } = useLanguage();
 
   function handleAddDocument() {
@@ -25,8 +25,9 @@ export default function DocumentsSection({ documents, onChange }) {
     <section className="card space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-bold">{t("adminServices.editor.documents")}</h2>
-        <button type="button" onClick={handleAddDocument} className="btn-secondary btn-sm">{t("adminServices.editor.addDocument")}</button>
+        <button type="button" onClick={handleAddDocument} disabled={documents.length >= 10} className="btn-secondary btn-sm">{t("adminServices.editor.addDocument")}</button>
       </div>
+      {error ? <p role="alert" className="field-error">{error}</p> : null}
       {documents.length === 0 ? <p className="text-sm text-muted">{t("adminServices.editor.noDocuments")}</p> : null}
       {documents.map((doc, index) => (
         <div key={index} className="space-y-3 rounded-xl border border-line p-4 dark:border-[#2f3670]">
@@ -51,7 +52,7 @@ export default function DocumentsSection({ documents, onChange }) {
             </div>
             <label className="flex items-center gap-2 text-xs">
               <span>{t("adminServices.editor.maxSizeMb")}</span>
-              <input type="number" min="1" max="20" className="input w-20 py-1" value={doc.maxSizeMb} onChange={(e) => updateDocument(index, { maxSizeMb: e.target.value })} />
+              <input type="number" min="0.5" max="10" step="0.5" className="input w-20 py-1" value={doc.maxSizeMb} onChange={(e) => updateDocument(index, { maxSizeMb: e.target.value })} />
             </label>
           </div>
         </div>
