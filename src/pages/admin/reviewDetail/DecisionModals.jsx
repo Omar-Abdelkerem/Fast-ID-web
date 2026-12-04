@@ -31,7 +31,7 @@ export function RejectModal({ isOpen, onClose, isBusy, onSubmit }) {
   const [errorText, setErrorText] = useState("");
 
   function handleConfirmClick() {
-    if (reason.trim().length < 5) {
+    if (reason.trim().length < 10) {
       setErrorText(t("adminReview.validation.reasonLength"));
       return;
     }
@@ -57,6 +57,7 @@ export function RejectModal({ isOpen, onClose, isBusy, onSubmit }) {
         </div>
         <div>
           <label htmlFor="reject-reason" className="label">{t("adminReview.reject.reason")}</label>
+          <p className="mb-1 text-xs text-muted">{t("adminReview.reject.visibleToCitizen")}</p>
           <textarea id="reject-reason" rows={3} maxLength={500} className="textarea" value={reason} onChange={(event) => { setReason(event.target.value); setErrorText(""); }} />
           {errorText ? <p className="field-error" role="alert">{errorText}</p> : null}
         </div>
@@ -71,7 +72,7 @@ export function RevokeModal({ isOpen, onClose, isBusy, onSubmit }) {
   const [errorText, setErrorText] = useState("");
 
   function handleConfirmClick() {
-    if (reason.trim().length < 5) {
+    if (reason.trim().length < 10) {
       setErrorText(t("adminReview.validation.reasonLength"));
       return;
     }
