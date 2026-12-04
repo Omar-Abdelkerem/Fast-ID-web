@@ -24,7 +24,8 @@ Read this first when resuming. Update after every phase / page.
 - [ ] **Phase 3 — Migrate pages (order: public → citizen → admin → agent → shared)**
   - [x] **Public & Auth (9 pages) — DONE, verified, old files deleted, committed and pushed**: Landing, Services, ServiceDetail, Verify, VerifyResult, Login, Register, ForgotPassword, ResetPassword (+ ServiceCard, AuthCard)
   - [x] **Citizen (4 pages) — DONE, verified, old files deleted, committed and pushed**: Applications, ApplicationDetail (+ 4 sub-components), Apply (+ 6 sub-components), Credentials (+ CredentialCard)
-  - [ ] **Next: Admin (10 pages)**: Dashboard, ReviewQueue, ReviewDetail, ServicesList, ServiceEditor, Deliveries, Staff, Citizens, AuditLogs, Settings
+  - [x] **Admin Part A (5 pages) — DONE, verified, old files deleted, committed and pushed**: Dashboard, ReviewQueue (+ QueueFilters), ReviewDetail (+ ApplicationSections, DecisionModals), ServicesList, ServiceEditor (+ 5 sub-components)
+  - [ ] **Next: Admin Part B (5 pages)**: Deliveries, Staff, Citizens, AuditLogs, Settings
   - [ ] Agent (2 pages): MyDeliveries, DeliveryDetail
   - [ ] Shared (3 pages): Profile, ChangePassword, Notifications
 - [ ] Phase 4: Cleanup (`npm uninstall` 7 forbidden libraries, delete legacy `src/features`, `src/lib`, `src/i18n`, `src/mocks`, `@/` alias)

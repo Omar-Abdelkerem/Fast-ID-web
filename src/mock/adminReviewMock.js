@@ -27,6 +27,9 @@ function filterApplications(params) {
 export function mockGetAdminApplications(params) {
   const list = filterApplications(params).map((item) => ({
     ...item,
+    governorate: item.deliveryAddress ? item.deliveryAddress.governorate : "",
+    paymentStatus: item.payment ? item.payment.status : "UNPAID",
+    deliveryStatus: item.delivery ? item.delivery.status : null,
     citizen: item.citizen ? { ...item.citizen, nationalIdMasked: maskNationalId(item.citizen.nationalId) } : null,
   }));
   return paginateItems(list, params);

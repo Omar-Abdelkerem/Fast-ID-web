@@ -98,9 +98,8 @@ export function mockGetAdminStats() {
     applicationsByStatus: byStatus,
     deliveriesByStatus: deliveriesByStatus,
     overdueApplications: db.applications.filter((item) => item.isOverdue).length,
-    averageReviewHours: 18.5,
-    totalCitizens: db.users.filter((item) => item.role === "CITIZEN").length,
-    totalStaff: db.users.filter((item) => item.role !== "CITIZEN").length,
+    unassignedDeliveries: db.deliveries.filter((item) => !item.agent).length,
+    averageDecisionHours30d: 18.5,
   });
 }
 
