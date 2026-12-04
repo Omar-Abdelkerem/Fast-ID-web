@@ -37,27 +37,28 @@ export default function StepDocuments({ applicationId, requirements, attachments
       return;
     }
 
-    setErrorByKey({ ...errorByKey, [req.key]: "" });
-    setProgressByKey({ ...progressByKey, [req.key]: 1 });
+    setErrorByKey((prev) => ({ ...prev, [req.key]: "" }));
+    setProgressByKey((prev) => ({ ...prev, [req.key]: 0 }));
     try {
       const result = await uploadAttachment(applicationId, req.key, file, (percent) => {
         setProgressByKey((prev) => ({ ...prev, [req.key]: percent }));
       });
-      const updated = attachments.filter((item) => item.requirementKey !== req.key);
-      updated.push(result.data);
-      onAttachmentsChange(updated);
+      onAttachmentsChange((prevList) => {
+        const filtered = prevList.filter((item) => item.requirementKey !== req.key);
+        return [...filtered, result.data];
+      });
       toast.success(t("apply.documents.toasts.uploaded"));
     } catch (error) {
-      setErrorByKey({ ...errorByKey, [req.key]: getErrorText(error.code, t, "apply.errors.") });
+      setErrorByKey((prev) => ({ ...prev, [req.key]: getErrorText(error.code, t, "apply.errors.") }));
     }
-    setProgressByKey((prev) => ({ ...prev, [req.key]: 0 }));
+    setProgressByKey((prev) => ({ ...prev, [req.key]: null }));
   }
 
   async function handleDeleteClick(attachment) {
     setDeletingId(attachment.id);
     try {
       await deleteAttachment(applicationId, attachment.id);
-      onAttachmentsChange(attachments.filter((item) => item.id !== attachment.id));
+      onAttachmentsChange((prevList) => prevList.filter((item) => item.id !== attachment.id));
       toast.success(t("apply.documents.toasts.deleted"));
     } catch (error) {
       toast.error(getErrorText(error.code, t, "apply.errors."));
@@ -74,7 +75,8 @@ export default function StepDocuments({ applicationId, requirements, attachments
       <ul className="space-y-3">
         {requirements.map((req) => {
           const uploaded = attachments.find((item) => item.requirementKey === req.key);
-          const percent = progressByKey[req.key] || 0;
+          const percent = progressByKey[req.key];
+          const isUploading = percent !== undefined && percent !== null;
           const isMissing = missingKeys.includes(req.key) && !uploaded;
           const typesText = req.allowedMimeTypes.map((type) => type.split("/")[1].toUpperCase()).join(", ");
           const metaText = t("apply.documents.allowedMeta").replace("{types}", typesText).replace("{maxMb}", toMegabytes(req.maxSizeBytes));
@@ -91,10 +93,10 @@ export default function StepDocuments({ applicationId, requirements, attachments
                 </div>
                 <label className="btn-secondary btn-sm cursor-pointer">
                   <span>{uploaded ? t("apply.documents.replaceFile") : t("apply.documents.chooseFile")}</span>
-                  <input type="file" accept={req.allowedMimeTypes.join(",")} className="hidden" disabled={percent > 0} onChange={(event) => handleFileSelect(req, event)} />
+                  <input type="file" accept={req.allowedMimeTypes.join(",")} className="hidden" disabled={isUploading} onChange={(event) => handleFileSelect(req, event)} />
                 </label>
               </div>
-              {percent > 0 ? (
+              {isUploading ? (
                 <div className="mt-2">
                   <p className="text-xs text-muted">{t("apply.documents.uploading").replace("{percent}", percent)}</p>
                   <div className="mt-1 h-2 overflow-hidden rounded-full bg-line"><div className="h-full bg-blue" style={{ width: percent + "%" }} /></div>

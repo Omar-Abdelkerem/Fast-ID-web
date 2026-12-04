@@ -4,7 +4,7 @@ import { useLanguage } from "../../../context/LanguageContext";
 
 const stepNumbers = [1, 2, 3, 4];
 
-export default function WizardStepper({ currentStep, onStepClick }) {
+export default function WizardStepper({ currentStep, onStepClick, disabled }) {
   const { t } = useLanguage();
 
   return (
@@ -12,19 +12,18 @@ export default function WizardStepper({ currentStep, onStepClick }) {
       {stepNumbers.map((number) => {
         const isCurrent = currentStep === number;
         const isDone = currentStep > number;
-        const pillClass = isCurrent
-          ? "border-blue bg-blue text-white"
-          : isDone
-            ? "border-blue/30 bg-sky text-navy dark:bg-[#232963] dark:text-white"
-            : "border-line bg-white text-muted dark:border-[#2f3670] dark:bg-[#1b2048]";
+        let pillClass = "border-line bg-white text-muted dark:border-[#2f3670] dark:bg-[#1b2048]";
+        if (isCurrent) pillClass = "border-blue bg-blue text-white";
+        else if (isDone) pillClass = "border-blue/30 bg-sky text-navy dark:bg-[#232963] dark:text-white";
 
         return (
           <li key={number}>
             <button
               type="button"
+              disabled={disabled}
               onClick={() => onStepClick(number)}
               aria-current={isCurrent ? "step" : undefined}
-              className={"flex w-full items-center gap-2 rounded-xl border px-3 py-2.5 text-start text-xs font-bold transition-colors " + pillClass}
+              className={"flex w-full items-center gap-2 rounded-xl border px-3 py-2.5 text-start text-xs font-bold transition-colors disabled:opacity-60 " + pillClass}
             >
               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-black/10">
                 {number}

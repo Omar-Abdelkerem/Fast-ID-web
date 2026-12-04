@@ -54,11 +54,14 @@ export default function StepDetails({ fields, answers, errors, onChange, onSaveD
         </label>
       );
     }
-    const inputType = field.type === "NUMBER" ? "number" : field.type === "DATE" ? "date" : "text";
+    let inputType = "text";
+    if (field.type === "NUMBER") inputType = "number";
+    else if (field.type === "DATE") inputType = "date";
     return (
       <input
         id={"field-" + field.key}
         type={inputType}
+        step={field.type === "NUMBER" ? "any" : undefined}
         className="input"
         value={value === undefined || value === null ? "" : value}
         aria-invalid={hasError ? "true" : undefined}
