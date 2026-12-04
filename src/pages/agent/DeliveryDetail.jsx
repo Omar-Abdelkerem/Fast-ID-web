@@ -105,6 +105,7 @@ export default function DeliveryDetail() {
           <div className="rounded-lg bg-red-50 p-2 dark:bg-[#4a1f24]">
             <p className="font-semibold text-danger dark:text-[#ff8a80]">{t("agent.detail.lastFailure")}</p>
             <p>{t("agent.reasons." + delivery.lastFailure.reasonCode)}</p>
+            {delivery.lastFailure.reason ? <p className="text-xs">{delivery.lastFailure.reason}</p> : null}
             {delivery.lastFailure.at ? <p className="text-xs text-muted">{formatDateTime(delivery.lastFailure.at, language)}</p> : null}
           </div>
         ) : null}
@@ -124,7 +125,7 @@ export default function DeliveryDetail() {
 
       {delivery.status === "OUT_FOR_DELIVERY" ? (
         <>
-          <CodeEntry deliveryId={deliveryId} isLocked={isLocked} onLocked={() => setIsLocked(true)} onDelivered={() => setIsJustDelivered(true)} />
+          <CodeEntry deliveryId={deliveryId} isLocked={isLocked} onLocked={() => setIsLocked(true)} onDelivered={() => setIsJustDelivered(true)} onRefresh={loadDelivery} />
           <FailForm deliveryId={deliveryId} isEmphasised={isLocked} onDone={() => { setIsLocked(false); loadDelivery(); }} />
         </>
       ) : null}

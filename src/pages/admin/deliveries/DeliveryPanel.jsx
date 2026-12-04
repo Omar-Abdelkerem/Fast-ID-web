@@ -66,15 +66,19 @@ export default function DeliveryPanel({ deliveryId, governorates, onClose, onAss
           </div>
           <p><strong>{t("adminDeliveries.columns.recipient")}:</strong> {delivery.recipientName}</p>
           {address ? (
-            <p><strong>{t("adminDeliveries.columns.location")}:</strong> {getGovName(address.governorate)} · {address.city}, {address.addressLine} (<span dir="ltr">{address.phone}</span>)</p>
+            <div className="space-y-1">
+              <p><strong>{t("adminDeliveries.columns.location")}:</strong> {getGovName(address.governorate)} · {address.city}, {address.addressLine} (<span dir="ltr">{address.phone}</span>)</p>
+              {address.notes ? <p className="text-xs text-muted">{address.notes}</p> : null}
+            </div>
           ) : null}
           <p><strong>{t("adminDeliveries.columns.agent")}:</strong> {delivery.agent ? delivery.agent.fullName : t("adminDeliveries.unassigned")}</p>
+          {delivery.assignedAt ? <p><strong>{t("adminDeliveries.columns.assignedAt")}:</strong> {formatDateTime(delivery.assignedAt, language)}</p> : null}
           <p><strong>{t("adminDeliveries.columns.attempts")}:</strong> {delivery.attempts}</p>
           {delivery.deliveredAt ? <p><strong>{t("status.DELIVERED")}:</strong> {formatDateTime(delivery.deliveredAt, language)}</p> : null}
           {delivery.lastFailure ? (
             <div className="rounded-xl bg-red-50 p-3 text-danger dark:bg-[#4a1f24] dark:text-[#ff8a80]">
               <p className="font-semibold">{t("adminDeliveries.reasons." + delivery.lastFailure.reasonCode)}</p>
-              {delivery.lastFailure.note ? <p>{delivery.lastFailure.note}</p> : null}
+              {delivery.lastFailure.reason || delivery.lastFailure.note ? <p>{delivery.lastFailure.reason || delivery.lastFailure.note}</p> : null}
             </div>
           ) : null}
         </div>
