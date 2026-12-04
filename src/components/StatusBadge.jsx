@@ -42,7 +42,9 @@ export function StatusBadge({ kind, value }) {
   const { t } = useLanguage();
   const tone = getTone(kind, value);
 
-  const scopedKey = kind ? "status." + kind + "." + value : "";
+  const scopedKey = kind === "service"
+    ? "adminServices.availability." + value
+    : (kind ? "status." + kind + "." + value : "");
   const flatKey = "status." + value;
   let label = value || "";
   if (scopedKey && t(scopedKey) !== scopedKey) label = t(scopedKey);
