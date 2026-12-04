@@ -97,7 +97,7 @@ export function mockForgotPassword() {
 
 export function mockResetPassword(token) {
   if (!token || token === "expired") {
-    return mockFail("RESET_TOKEN_INVALID", 400);
+    return mockFail("INVALID_RESET_TOKEN", 400);
   }
   return mockOk({ reset: true });
 }

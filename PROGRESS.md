@@ -21,12 +21,12 @@ Read this first when resuming. Update after every phase / page.
   - `src/layouts/{PublicLayout,CitizenLayout,AdminLayout,AgentLayout,RoleLayout}.jsx`
   - `src/pages/{NotFound,Forbidden}.jsx` + 28 Phase 2 placeholder pages
   - `src/App.jsx` (explicit route table) & `src/main.jsx` (3 contexts + Router)
-- [ ] **Next: Phase 3 — Migrate pages (order: public → citizen → admin → agent → shared)**
-  - Public (9): Landing, Services, ServiceDetail, Login, Register, ForgotPassword, ResetPassword, Verify, VerifyResult
-  - Citizen (4): Applications, ApplicationDetail, Apply, Credentials
-  - Admin (10): Dashboard, ReviewQueue, ReviewDetail, ServicesList, ServiceEditor, Deliveries, Staff, Citizens, AuditLogs, Settings
-  - Agent (2): MyDeliveries, DeliveryDetail
-  - Shared (3): Profile, ChangePassword, Notifications
+- [ ] **Phase 3 — Migrate pages (order: public → citizen → admin → agent → shared)**
+  - [x] **Public & Auth (9 pages) — DONE, verified, old files deleted, committed and pushed**: Landing, Services, ServiceDetail, Verify, VerifyResult, Login, Register, ForgotPassword, ResetPassword (+ ServiceCard, AuthCard)
+  - [ ] **Next: Citizen (4 pages)**: Applications, ApplicationDetail, Apply, Credentials
+  - [ ] Admin (10 pages): Dashboard, ReviewQueue, ReviewDetail, ServicesList, ServiceEditor, Deliveries, Staff, Citizens, AuditLogs, Settings
+  - [ ] Agent (2 pages): MyDeliveries, DeliveryDetail
+  - [ ] Shared (3 pages): Profile, ChangePassword, Notifications
 - [ ] Phase 4: Cleanup (`npm uninstall` 7 forbidden libraries, delete legacy `src/features`, `src/lib`, `src/i18n`, `src/mocks`, `@/` alias)
 - [ ] Phase 5: End-to-end verification + `CODE_GUIDE.md` (Egyptian Arabic), `MIGRATION_NOTES.md`, `REFACTOR_REPORT.md`, `README.md`
 

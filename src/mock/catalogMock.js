@@ -41,12 +41,11 @@ export function mockVerifyCredential(qrToken) {
       valid: found.status === "ACTIVE",
       status: found.status,
       credential: {
-        credentialNumber: found.credentialNumber,
-        serviceName: found.service.name,
-        holderNameMasked: maskHolderName(found.holderName),
+        number: found.credentialNumber,
+        service: { name: found.service.name },
+        holderName: maskHolderName(found.holderName),
         issuedAt: found.issuedAt,
         expiresAt: found.expiresAt,
-        revokedAt: found.revokedAt,
       },
     });
   }
@@ -55,12 +54,11 @@ export function mockVerifyCredential(qrToken) {
       valid: false,
       status: "REVOKED",
       credential: {
-        credentialNumber: "CRD-2025-000099",
-        serviceName: { ar: "بطاقة الرقم القومي", en: "National ID Card" },
-        holderNameMasked: "م*** ع***",
+        number: "CRD-2025-000099",
+        service: { name: { ar: "بطاقة الرقم القومي", en: "National ID Card" } },
+        holderName: "م*** ع***",
         issuedAt: "2025-01-01T10:00:00.000Z",
         expiresAt: "2032-01-01T10:00:00.000Z",
-        revokedAt: "2026-06-15T12:00:00.000Z",
       },
     });
   }
@@ -69,12 +67,11 @@ export function mockVerifyCredential(qrToken) {
       valid: false,
       status: "EXPIRED",
       credential: {
-        credentialNumber: "CRD-2020-000010",
-        serviceName: { ar: "رخصة قيادة", en: "Driving License" },
-        holderNameMasked: "أ*** ح***",
+        number: "CRD-2020-000010",
+        service: { name: { ar: "رخصة قيادة", en: "Driving License" } },
+        holderName: "أ*** ح***",
         issuedAt: "2020-01-01T10:00:00.000Z",
         expiresAt: "2025-01-01T10:00:00.000Z",
-        revokedAt: null,
       },
     });
   }
