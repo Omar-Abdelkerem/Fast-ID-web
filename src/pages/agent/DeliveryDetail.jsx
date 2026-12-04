@@ -10,6 +10,7 @@ import StatusBadge from "../../components/StatusBadge";
 import { useLanguage } from "../../context/LanguageContext";
 import { useToast } from "../../context/ToastContext";
 import { formatDateTime } from "../../utils/format";
+import { getErrorText } from "../../utils/validators";
 import CodeEntry from "./deliveryDetail/CodeEntry";
 import FailForm from "./deliveryDetail/FailForm";
 
@@ -51,7 +52,7 @@ export default function DeliveryDetail() {
       toast.success(t("agent.start.success"));
       await loadDelivery();
     } catch (error) {
-      toast.error(t("errors." + (error.code || "UNKNOWN")));
+      toast.error(getErrorText(error.code, t, "agent.errors."));
       await loadDelivery();
     }
     setIsStarting(false);

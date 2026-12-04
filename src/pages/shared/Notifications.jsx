@@ -12,6 +12,7 @@ import { useLanguage } from "../../context/LanguageContext";
 import { useToast } from "../../context/ToastContext";
 import { formatDateTime } from "../../utils/format";
 import { getNotificationLink } from "../../utils/roles";
+import { getErrorText } from "../../utils/validators";
 
 export default function Notifications() {
   const { language, t, localize } = useLanguage();
@@ -58,7 +59,7 @@ export default function Notifications() {
       await markNotificationRead(id);
       window.dispatchEvent(new CustomEvent("fastid:notifications-changed"));
     } catch (error) {
-      toast.error(t("errors." + (error.code || "UNKNOWN")));
+      toast.error(getErrorText(error.code, t, "notifications.errors."));
     }
     setIsUpdating(false);
   }
@@ -70,7 +71,7 @@ export default function Notifications() {
       toast.success(t("notifications.toasts.allRead"));
       window.dispatchEvent(new CustomEvent("fastid:notifications-changed"));
     } catch (error) {
-      toast.error(t("errors." + (error.code || "UNKNOWN")));
+      toast.error(getErrorText(error.code, t, "notifications.errors."));
     }
     setIsUpdating(false);
   }

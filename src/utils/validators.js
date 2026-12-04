@@ -52,3 +52,18 @@ export function getServerFieldErrors(error) {
   }
   return fieldErrors;
 }
+
+// Looks up a localized message for an API error code.
+// Checks an optional feature prefix first (for example "auth.errors."),
+// then the shared "errors." table, and finally falls back to "errors.UNKNOWN".
+export function getErrorText(code, t, prefix) {
+  if (code) {
+    if (prefix) {
+      const scopedKey = prefix + code;
+      if (t(scopedKey) !== scopedKey) return t(scopedKey);
+    }
+    const commonKey = "errors." + code;
+    if (t(commonKey) !== commonKey) return t(commonKey);
+  }
+  return t("errors.UNKNOWN");
+}

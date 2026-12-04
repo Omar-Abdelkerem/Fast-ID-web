@@ -5,6 +5,7 @@ import { assignAdminDelivery } from "../../../api/adminDeliveries";
 import Modal from "../../../components/Modal";
 import { useLanguage } from "../../../context/LanguageContext";
 import { useToast } from "../../../context/ToastContext";
+import { getErrorText } from "../../../utils/validators";
 
 export default function AssignModal({ delivery, agents, onClose, onAssigned }) {
   const { t } = useLanguage();
@@ -20,7 +21,7 @@ export default function AssignModal({ delivery, agents, onClose, onAssigned }) {
       toast.success(t("adminDeliveries.assign.success"));
       onAssigned();
     } catch (error) {
-      toast.error(t("errors." + (error.code || "UNKNOWN")));
+      toast.error(getErrorText(error.code, t, "adminDeliveries.errors."));
     }
     setIsSaving(false);
   }

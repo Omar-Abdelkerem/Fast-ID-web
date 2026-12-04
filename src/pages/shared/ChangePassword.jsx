@@ -9,7 +9,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useLanguage } from "../../context/LanguageContext";
 import { useToast } from "../../context/ToastContext";
 import { getRoleHome } from "../../utils/roles";
-import { checkPassword } from "../../utils/validators";
+import { checkPassword, getErrorText } from "../../utils/validators";
 
 export default function ChangePassword() {
   const { user, refreshUser } = useAuth();
@@ -48,11 +48,11 @@ export default function ChangePassword() {
       navigate(getRoleHome(fresh ? fresh.role : user.role), { replace: true });
     } catch (error) {
       if (error.code === "INVALID_CURRENT_PASSWORD" || error.code === "INVALID_CREDENTIALS") {
-        setErrors({ currentPassword: t("errors." + error.code) });
+        setErrors({ currentPassword: getErrorText("INVALID_CURRENT_PASSWORD", t, "auth.errors.") });
       } else if (error.code === "PASSWORD_UNCHANGED" || error.code === "PASSWORD_SAME_AS_CURRENT") {
-        setErrors({ newPassword: t("errors." + error.code) });
+        setErrors({ newPassword: getErrorText("PASSWORD_UNCHANGED", t, "auth.errors.") });
       } else {
-        setFormError(t("errors." + (error.code || "UNKNOWN")));
+        setFormError(getErrorText(error.code, t, "auth.errors."));
       }
     }
     setIsSubmitting(false);

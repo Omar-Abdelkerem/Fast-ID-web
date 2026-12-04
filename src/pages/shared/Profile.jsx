@@ -10,7 +10,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useLanguage } from "../../context/LanguageContext";
 import { useToast } from "../../context/ToastContext";
 import { formatDate } from "../../utils/format";
-import { isValidPhone, normalizePhone } from "../../utils/validators";
+import { getErrorText, isValidPhone, normalizePhone } from "../../utils/validators";
 
 export default function Profile() {
   const { user, refreshUser } = useAuth();
@@ -46,7 +46,7 @@ export default function Profile() {
       if (changes.preferredLanguage) setLanguage(changes.preferredLanguage);
       toast.success(t("auth.profile.saved"));
     } catch (error) {
-      toast.error(t("errors." + (error.code || "UNKNOWN")));
+      toast.error(getErrorText(error.code, t, "auth.errors."));
     }
     setIsSaving(false);
   }

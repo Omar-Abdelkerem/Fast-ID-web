@@ -4,6 +4,7 @@ import { useState } from "react";
 import { deleteAttachment, uploadAttachment } from "../../../api/applications";
 import { useLanguage } from "../../../context/LanguageContext";
 import { useToast } from "../../../context/ToastContext";
+import { getErrorText } from "../../../utils/validators";
 
 function toMegabytes(bytes) {
   return Math.round((bytes / 1048576) * 100) / 100;
@@ -47,8 +48,7 @@ export default function StepDocuments({ applicationId, requirements, attachments
       onAttachmentsChange(updated);
       toast.success(t("apply.documents.toasts.uploaded"));
     } catch (error) {
-      const key = "apply.errors." + error.code;
-      setErrorByKey({ ...errorByKey, [req.key]: t(key) !== key ? t(key) : t("errors." + (error.code || "UNKNOWN")) });
+      setErrorByKey({ ...errorByKey, [req.key]: getErrorText(error.code, t, "apply.errors.") });
     }
     setProgressByKey((prev) => ({ ...prev, [req.key]: 0 }));
   }
@@ -60,7 +60,7 @@ export default function StepDocuments({ applicationId, requirements, attachments
       onAttachmentsChange(attachments.filter((item) => item.id !== attachment.id));
       toast.success(t("apply.documents.toasts.deleted"));
     } catch (error) {
-      toast.error(t("errors." + (error.code || "UNKNOWN")));
+      toast.error(getErrorText(error.code, t, "apply.errors."));
     }
     setDeletingId("");
   }

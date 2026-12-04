@@ -12,6 +12,7 @@ import StatusBadge from "../../components/StatusBadge";
 import { useLanguage } from "../../context/LanguageContext";
 import { useToast } from "../../context/ToastContext";
 import { formatDate } from "../../utils/format";
+import { getErrorText } from "../../utils/validators";
 
 export default function ServicesList() {
   const { language, t, localize } = useLanguage();
@@ -51,7 +52,7 @@ export default function ServicesList() {
       setPendingAction(null);
       await loadServices();
     } catch (error) {
-      toast.error(t("errors." + (error.code || "UNKNOWN")));
+      toast.error(getErrorText(error.code, t, "adminServices.errors."));
     }
     setIsRunning(false);
   }

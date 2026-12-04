@@ -12,7 +12,7 @@ import Spinner from "../../components/Spinner";
 import { useAuth } from "../../context/AuthContext";
 import { useLanguage } from "../../context/LanguageContext";
 import { useToast } from "../../context/ToastContext";
-import { normalizePhone } from "../../utils/validators";
+import { getErrorText, normalizePhone } from "../../utils/validators";
 import StepAddress from "./apply/StepAddress";
 import StepDetails from "./apply/StepDetails";
 import StepDocuments from "./apply/StepDocuments";
@@ -74,8 +74,7 @@ export default function Apply() {
     loadWizard();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [serviceId]);  function showApiError(error) {
-    const key = "apply.errors." + error.code;
-    toast.error(t(key) !== key ? t(key) : t("errors." + (error.code || "UNKNOWN")));
+    toast.error(getErrorText(error.code, t, "apply.errors."));
   }
 
   async function saveCurrentStep(checkRequired, showToast) {

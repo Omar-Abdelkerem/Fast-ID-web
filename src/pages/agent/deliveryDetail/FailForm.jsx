@@ -4,6 +4,7 @@ import { useState } from "react";
 import { failAgentDelivery } from "../../../api/agentDeliveries";
 import { useLanguage } from "../../../context/LanguageContext";
 import { useToast } from "../../../context/ToastContext";
+import { getErrorText } from "../../../utils/validators";
 
 const failureReasons = ["CITIZEN_UNAVAILABLE", "WRONG_ADDRESS", "CITIZEN_REFUSED", "OTHER"];
 
@@ -25,7 +26,7 @@ export default function FailForm({ deliveryId, isEmphasised, onDone }) {
       toast.success(t("agent.fail.success"));
       onDone();
     } catch (error) {
-      toast.error(t("errors." + (error.code || "UNKNOWN")));
+      toast.error(getErrorText(error.code, t, "agent.errors."));
     }
     setIsSubmitting(false);
   }

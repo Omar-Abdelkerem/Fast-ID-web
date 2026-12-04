@@ -10,6 +10,7 @@ import Spinner from "../../components/Spinner";
 import StatusBadge from "../../components/StatusBadge";
 import { useLanguage } from "../../context/LanguageContext";
 import { useToast } from "../../context/ToastContext";
+import { getErrorText } from "../../utils/validators";
 import BasicsSection from "./serviceEditor/BasicsSection";
 import DocumentsSection from "./serviceEditor/DocumentsSection";
 import FieldsSection from "./serviceEditor/FieldsSection";
@@ -68,7 +69,7 @@ export default function ServiceEditor() {
         toast.success(t("buttons.save"));
       }
     } catch (error) {
-      toast.error(t("errors." + (error.code || "UNKNOWN")));
+      toast.error(getErrorText(error.code, t, "adminServices.errors."));
     }
     setIsSaving(false);
   }
@@ -90,7 +91,7 @@ export default function ServiceEditor() {
       toast.success(t("adminServices.actions." + confirmType));
       setConfirmType("");
     } catch (error) {
-      toast.error(t("errors." + (error.code || "UNKNOWN")));
+      toast.error(getErrorText(error.code, t, "adminServices.errors."));
     }
     setIsSaving(false);
   }

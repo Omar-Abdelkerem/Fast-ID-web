@@ -4,6 +4,7 @@ import { useState } from "react";
 import { confirmAgentDelivery } from "../../../api/agentDeliveries";
 import { useLanguage } from "../../../context/LanguageContext";
 import { useToast } from "../../../context/ToastContext";
+import { getErrorText } from "../../../utils/validators";
 
 export default function CodeEntry({ deliveryId, isLocked, onLocked, onDelivered }) {
   const { t } = useLanguage();
@@ -32,7 +33,7 @@ export default function CodeEntry({ deliveryId, isLocked, onLocked, onDelivered 
       } else if (error.code === "INVALID_DELIVERY_CODE") {
         setErrorText(t("agent.errors.INVALID_DELIVERY_CODE"));
       } else {
-        setErrorText(t("errors." + (error.code || "UNKNOWN")));
+        setErrorText(getErrorText(error.code, t, "agent.errors."));
       }
     }
     setIsSubmitting(false);

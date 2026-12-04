@@ -35,10 +35,10 @@ export function mockLogin(identifier, password) {
 export function mockRegister(body) {
   const lowerEmail = String(body.email || "").trim().toLowerCase();
   if (db.users.some((item) => item.email.toLowerCase() === lowerEmail)) {
-    return mockFail("EMAIL_TAKEN", 409, { field: "email", skipGlobalErrors: true });
+    return mockFail("EMAIL_ALREADY_REGISTERED", 409, { field: "email", skipGlobalErrors: true });
   }
   if (db.users.some((item) => item.nationalId === body.nationalId)) {
-    return mockFail("NATIONAL_ID_TAKEN", 409, { field: "nationalId", skipGlobalErrors: true });
+    return mockFail("NATIONAL_ID_ALREADY_REGISTERED", 409, { field: "nationalId", skipGlobalErrors: true });
   }
   const parsed = validateNationalId(body.nationalId || "");
   const now = new Date().toISOString();
@@ -81,10 +81,10 @@ export function mockChangePassword(currentPassword, newPassword) {
   const user = getActiveMockUser();
   if (!user) return mockFail("UNAUTHENTICATED", 401);
   if (currentPassword === "wrong") {
-    return mockFail("INVALID_CREDENTIALS", 401, { field: "currentPassword" });
+    return mockFail("INVALID_CURRENT_PASSWORD", 401, { field: "currentPassword" });
   }
   if (currentPassword === newPassword) {
-    return mockFail("PASSWORD_SAME_AS_CURRENT", 400, { field: "newPassword" });
+    return mockFail("PASSWORD_UNCHANGED", 400, { field: "newPassword" });
   }
   user.mustChangePassword = false;
   user.updatedAt = new Date().toISOString();

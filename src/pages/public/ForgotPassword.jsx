@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import { forgotPassword } from "../../api/auth";
 import FormField from "../../components/FormField";
 import { useLanguage } from "../../context/LanguageContext";
-import { isValidEmail } from "../../utils/validators";
+import { getErrorText, isValidEmail } from "../../utils/validators";
 import AuthCard from "./AuthCard";
 
 export default function ForgotPassword() {
@@ -33,7 +33,7 @@ export default function ForgotPassword() {
       await forgotPassword(clean);
       setIsSent(true);
     } catch (error) {
-      setFormError(t("errors." + (error.code || "UNKNOWN")));
+      setFormError(getErrorText(error.code, t, "auth.errors."));
     }
     setIsSubmitting(false);
   }
