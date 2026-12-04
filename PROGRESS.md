@@ -25,9 +25,8 @@ Read this first when resuming. Update after every phase / page.
   - [x] **Public & Auth (9 pages) — DONE, verified, old files deleted, committed and pushed**: Landing, Services, ServiceDetail, Verify, VerifyResult, Login, Register, ForgotPassword, ResetPassword (+ ServiceCard, AuthCard)
   - [x] **Citizen (4 pages) — DONE, verified, old files deleted, committed and pushed**: Applications, ApplicationDetail (+ 4 sub-components), Apply (+ 6 sub-components), Credentials (+ CredentialCard)
   - [x] **Admin Part A (5 pages) — DONE, verified, old files deleted, committed and pushed**: Dashboard, ReviewQueue (+ QueueFilters), ReviewDetail (+ ApplicationSections, DecisionModals), ServicesList, ServiceEditor (+ 5 sub-components)
-  - [ ] **Next: Admin Part B (5 pages)**: Deliveries, Staff, Citizens, AuditLogs, Settings
-  - [ ] Agent (2 pages): MyDeliveries, DeliveryDetail
-  - [ ] Shared (3 pages): Profile, ChangePassword, Notifications
+  - [x] **Admin Part B (5 pages) — DONE, verified, old files deleted, committed and pushed**: Deliveries (+ DeliveryPanel, AssignModal), Staff (+ StaffModal), Citizens, AuditLogs (+ AuditFilters), Settings
+  - [ ] **Next: Agent (2 pages) & Shared (3 pages)**: MyDeliveries, DeliveryDetail, Profile, ChangePassword, Notifications
 - [ ] Phase 4: Cleanup (`npm uninstall` 7 forbidden libraries, delete legacy `src/features`, `src/lib`, `src/i18n`, `src/mocks`, `@/` alias)
 - [ ] Phase 5: End-to-end verification + `CODE_GUIDE.md` (Egyptian Arabic), `MIGRATION_NOTES.md`, `REFACTOR_REPORT.md`, `README.md`
 
