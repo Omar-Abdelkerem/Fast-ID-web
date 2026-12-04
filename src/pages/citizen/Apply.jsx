@@ -73,9 +73,7 @@ export default function Apply() {
   useEffect(() => {
     loadWizard();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [serviceId]);
-
-  function showApiError(error) {
+  }, [serviceId]);  function showApiError(error) {
     const key = "apply.errors." + error.code;
     toast.error(t(key) !== key ? t(key) : t("errors." + (error.code || "UNKNOWN")));
   }
@@ -102,25 +100,18 @@ export default function Apply() {
   }
 
   async function handleGoToStep(nextStep) {
-    const ok = await saveCurrentStep(nextStep === 4, false);
-    if (ok) { setErrors({}); setStep(nextStep); }
+    if (await saveCurrentStep(nextStep === 4, false)) { setErrors({}); setStep(nextStep); }
   }
 
   async function handlePayClick() {
-    try {
-      const res = await payApplicationMock(application.id);
-      setApplication(res.data);
-      toast.success(t("apply.review.toasts.paid"));
-    } catch (error) { showApiError(error); }
+    try { setApplication((await payApplicationMock(application.id)).data); toast.success(t("apply.review.toasts.paid")); }
+    catch (error) { showApiError(error); }
   }
 
   async function handleReviewAction(action) {
     if (action === "DISCARD") {
-      try {
-        await deleteDraftApplication(application.id);
-        toast.success(t("apply.review.toasts.discarded"));
-        navigate("/services", { replace: true });
-      } catch (error) { showApiError(error); }
+      try { await deleteDraftApplication(application.id); toast.success(t("apply.review.toasts.discarded")); navigate("/services", { replace: true }); }
+      catch (error) { showApiError(error); }
       return;
     }
     try {

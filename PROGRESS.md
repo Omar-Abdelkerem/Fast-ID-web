@@ -27,8 +27,13 @@ Read this first when resuming. Update after every phase / page.
   - [x] **Admin Part A (5 pages)**: Dashboard, ReviewQueue (+ QueueFilters), ReviewDetail (+ ApplicationSections, DecisionModals), ServicesList, ServiceEditor (+ 5 sub-components)
   - [x] **Admin Part B (5 pages)**: Deliveries (+ DeliveryPanel, AssignModal), Staff (+ StaffModal), Citizens, AuditLogs (+ AuditFilters), Settings
   - [x] **Agent (2 pages) & Shared (3 pages)**: MyDeliveries, DeliveryDetail (+ CodeEntry, FailForm), Profile, ChangePassword, Notifications
-- [ ] **Next: Phase 4 — Cleanup**: delete legacy `src/lib`, `src/i18n`, `src/mocks`, `src/index.css`, leftover old components/layouts/pages, `public/mockServiceWorker.js`, `scripts/check-locales.mjs`; `npm uninstall` the 7 forbidden libraries; remove `@/` alias from `vite.config.js`; search for forbidden patterns.
-- [ ] Phase 5: End-to-end verification + `CODE_GUIDE.md` (Egyptian Arabic), `MIGRATION_NOTES.md`, `REFACTOR_REPORT.md`, `README.md`
+- [x] **Phase 4 — Cleanup COMPLETE, verified, committed and pushed**
+  - Deleted all legacy folders & files (`src/lib`, `src/i18n`, `src/mocks`, `src/index.css`, old components/layouts/pages, `public/mockServiceWorker.js`, `scripts/check-locales.mjs`).
+  - Uninstalled all 7 forbidden libraries (`@tanstack/react-query`, `react-hook-form`, `@hookform/resolvers`, `zod`, `i18next`, `react-i18next`, `msw`).
+  - Removed `@/` alias from `vite.config.js`, updated `package.json` (`check:i18n`), `eslint.config.js`, `.env.example`.
+  - Verified: 0 forbidden patterns, 0 barrel `index.js`, 0 code files > 150 lines, `check:i18n` OK, `lint` 0 errors / 0 warnings, `build` & `build:demo` OK.
+- [ ] **Next: Phase 5 — Final Verification & Student Documentation**:
+  - Tick `BEHAVIOUR_CHECKLIST.md`, write `CODE_GUIDE.md` (Egyptian Arabic), `MIGRATION_NOTES.md`, `REFACTOR_REPORT.md`, and update `README.md`.
 
 ## Known problems
 - None. `node scripts/checkLocales.mjs`, `npm run build`, `npm run build:demo` pass; `npm run lint` has 0 errors and only the 4 pre-existing warnings in legacy `src/features/*` (to be deleted in Phase 3/4).
