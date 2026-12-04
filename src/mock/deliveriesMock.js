@@ -88,7 +88,7 @@ export function mockFailAgentDelivery(id, body) {
   const now = new Date().toISOString();
   delivery.status = "FAILED_ATTEMPT";
   delivery.attempts = delivery.attempts + 1;
-  delivery.lastFailure = { reasonCode: body.reasonCode, note: body.note || null, failedAt: now };
+  delivery.lastFailure = { reasonCode: body.reasonCode, reason: body.reason || null, at: now };
   delivery.updatedAt = now;
   return mockOk(delivery);
 }
