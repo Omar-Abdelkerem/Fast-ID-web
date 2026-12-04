@@ -10,7 +10,7 @@ import { useToast } from "../../context/ToastContext";
 import { formatDate } from "../../utils/format";
 import { validateNationalId } from "../../utils/nationalId";
 import { getRoleHome } from "../../utils/roles";
-import { checkPassword, getServerFieldErrors, isValidEmail, isValidFullName, isValidPhone, normalizePhone } from "../../utils/validators";
+import { checkPassword, getErrorText, getServerFieldErrors, isValidEmail, isValidFullName, isValidPhone, normalizePhone } from "../../utils/validators";
 import AuthCard from "./AuthCard";
 
 function validateRegisterForm(form, t) {
@@ -72,10 +72,10 @@ export default function Register() {
     } catch (error) {
       const serverFields = getServerFieldErrors(error);
       const translated = {};
-      for (const [key, code] of Object.entries(serverFields)) translated[key] = t("errors." + code);
+      for (const [key, code] of Object.entries(serverFields)) translated[key] = getErrorText(code, t, "auth.errors.");
       setErrors(translated);
       if (Object.keys(translated).length === 0 || error.code !== "VALIDATION_ERROR") {
-        setFormError(t("errors." + (error.code || "UNKNOWN")));
+        setFormError(getErrorText(error.code, t, "auth.errors."));
       }
     }
     setIsSubmitting(false);

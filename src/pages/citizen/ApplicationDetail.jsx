@@ -12,6 +12,7 @@ import { useLanguage } from "../../context/LanguageContext";
 import { useToast } from "../../context/ToastContext";
 import { openFile } from "../../utils/download";
 import { formatDate, formatDateTime } from "../../utils/format";
+import { getErrorText } from "../../utils/validators";
 import CancelApplicationModal from "./applicationDetail/CancelApplicationModal";
 import DeliveryTrackingCard from "./applicationDetail/DeliveryTrackingCard";
 import StatusTimeline from "./applicationDetail/StatusTimeline";
@@ -78,7 +79,7 @@ export default function ApplicationDetail() {
         setIsCancelOpen(false);
         await loadApplication(false);
       } else {
-        toast.error(t("errors." + (error.code || "UNKNOWN")));
+        toast.error(getErrorText(error.code, t, "applications.errors."));
       }
     }
     setIsCancelling(false);
@@ -90,7 +91,7 @@ export default function ApplicationDetail() {
       const response = await downloadAttachment(applicationId, attachment.id);
       openFile(response);
     } catch (error) {
-      toast.error(t("errors." + (error.code || "UNKNOWN")));
+      toast.error(getErrorText(error.code, t, "applications.errors."));
     }
     setIsOpeningFile(false);
   }

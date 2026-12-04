@@ -27,7 +27,7 @@ export function startAgentDelivery(id) {
 
 export function confirmAgentDelivery(id, code) {
   if (useMocks) return mockConfirmAgentDelivery(id, code);
-  return apiClient.post("/agent/deliveries/" + id + "/deliver", { deliveryCode: code });
+  return apiClient.post("/agent/deliveries/" + id + "/deliver", { code: code });
 }
 
 export function failAgentDelivery(id, body) {

@@ -11,6 +11,7 @@ import Spinner from "../../components/Spinner";
 import { useLanguage } from "../../context/LanguageContext";
 import { useToast } from "../../context/ToastContext";
 import { formatDate } from "../../utils/format";
+import { getErrorText } from "../../utils/validators";
 
 export default function Citizens() {
   const { language, t } = useLanguage();
@@ -68,7 +69,7 @@ export default function Citizens() {
       setPendingCitizen(null);
       await loadCitizens();
     } catch (error) {
-      toast.error(t("errors." + (error.code || "UNKNOWN")));
+      toast.error(getErrorText(error.code, t, "adminPeople.errors."));
       setPendingCitizen(null);
     }
     setIsUpdating(false);

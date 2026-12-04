@@ -79,8 +79,8 @@ export function PublicLayout({ children }) {
               </Link>
             ) : (
               <>
-                <Link to="/login" className="btn-secondary btn-sm">{t("nav.login")}</Link>
-                <Link to="/register" className="btn-primary btn-sm">{t("nav.register")}</Link>
+                <Link to="/login" className="btn-secondary btn-sm">{t("buttons.login")}</Link>
+                <Link to="/register" className="btn-primary btn-sm">{t("buttons.register")}</Link>
               </>
             )}
           </div>

@@ -32,7 +32,7 @@ export function RejectModal({ isOpen, onClose, isBusy, onSubmit }) {
 
   function handleConfirmClick() {
     if (reason.trim().length < 5) {
-      setErrorText(t("adminReview.reject.reasonRequired"));
+      setErrorText(t("adminReview.validation.reasonLength"));
       return;
     }
     setErrorText("");
@@ -50,7 +50,7 @@ export function RejectModal({ isOpen, onClose, isBusy, onSubmit }) {
     <Modal isOpen={isOpen} onClose={onClose} title={t("adminReview.reject.title")} footer={footer} size="sm">
       <div className="space-y-3">
         <div>
-          <label htmlFor="reject-code" className="label">{t("adminReview.reject.code")}</label>
+          <label htmlFor="reject-code" className="label">{t("adminReview.reject.reasonCode")}</label>
           <select id="reject-code" className="select" value={reasonCode} onChange={(event) => setReasonCode(event.target.value)}>
             {rejectCodes.map((code) => <option key={code} value={code}>{t("adminReview.reasonCodes." + code)}</option>)}
           </select>
@@ -72,7 +72,7 @@ export function RevokeModal({ isOpen, onClose, isBusy, onSubmit }) {
 
   function handleConfirmClick() {
     if (reason.trim().length < 5) {
-      setErrorText(t("adminReview.revoke.reasonRequired"));
+      setErrorText(t("adminReview.validation.reasonLength"));
       return;
     }
     setErrorText("");

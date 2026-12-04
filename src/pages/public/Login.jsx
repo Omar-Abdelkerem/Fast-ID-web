@@ -7,6 +7,7 @@ import PasswordInput from "../../components/PasswordInput";
 import { useAuth } from "../../context/AuthContext";
 import { useLanguage } from "../../context/LanguageContext";
 import { getRedirectAfterLogin } from "../../utils/roles";
+import { getErrorText } from "../../utils/validators";
 import AuthCard from "./AuthCard";
 
 export default function Login() {
@@ -53,7 +54,7 @@ export default function Login() {
     setIsSubmitting(false);
   }
 
-  const errorMessage = errorCode ? t("errors." + errorCode) : "";
+  const errorMessage = errorCode ? getErrorText(errorCode, t, "auth.errors.") : "";
 
   return (
     <AuthCard

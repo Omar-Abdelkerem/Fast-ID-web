@@ -6,7 +6,7 @@ import { resetPassword } from "../../api/auth";
 import FormField from "../../components/FormField";
 import PasswordInput from "../../components/PasswordInput";
 import { useLanguage } from "../../context/LanguageContext";
-import { checkPassword } from "../../utils/validators";
+import { checkPassword, getErrorText } from "../../utils/validators";
 import AuthCard from "./AuthCard";
 
 export default function ResetPassword() {
@@ -39,7 +39,7 @@ export default function ResetPassword() {
       setIsDone(true);
     } catch (error) {
       if (error.code === "INVALID_RESET_TOKEN") setIsTokenInvalid(true);
-      else setFormError(t("errors." + (error.code || "UNKNOWN")));
+      else setFormError(getErrorText(error.code, t, "auth.errors."));
     }
     setIsSubmitting(false);
   }

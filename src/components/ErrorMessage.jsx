@@ -1,12 +1,11 @@
 // ErrorMessage.jsx: translates an API error code and shows an alert box with an optional Retry button.
 // Used by pages whenever loading data fails.
 import { useLanguage } from "../context/LanguageContext";
+import { getErrorText } from "../utils/validators";
 
-export default function ErrorMessage({ code, onRetry }) {
+export default function ErrorMessage({ code, prefix, onRetry }) {
   const { t } = useLanguage();
-  const key = code ? "errors." + code : "errors.UNKNOWN";
-  const translated = t(key);
-  const message = translated !== key ? translated : t("errors.UNKNOWN");
+  const message = getErrorText(code, t, prefix);
 
   return (
     <div role="alert" className="card border-danger/30 bg-danger-bg/60 text-danger dark:border-[#ff8a80]/40 dark:bg-[#4a1f24]/60">

@@ -18,21 +18,26 @@ export default class RootErrorBoundary extends Component {
     if (!this.state.hasError) {
       return this.props.children;
     }
-    const language = localStorage.getItem("fastid_lang") === "en" ? "en" : "ar";
+    let language = "ar";
+    try {
+      if (localStorage.getItem("fastid_lang") === "en") language = "en";
+    } catch {
+      // Ignore storage errors in private browsing mode.
+    }
     const dict = language === "en" ? en : ar;
 
     return (
-      <div className="flex min-h-screen items-center justify-center bg-page p-6">
+      <main className="flex min-h-screen items-center justify-center bg-page p-6">
         <div role="alert" className="card max-w-md text-center">
           <h1 className="font-heading text-xl font-bold text-navy dark:text-white">
             {dict["pages.errorBoundaryTitle"]}
           </h1>
           <p className="mt-2 text-sm text-muted">{dict["pages.errorBoundaryMessage"]}</p>
           <button type="button" onClick={() => window.location.reload()} className="btn-primary mt-5">
-            {dict["pages.errorBoundaryReload"]}
+            {dict["buttons.reload"]}
           </button>
         </div>
-      </div>
+      </main>
     );
   }
 }

@@ -22,22 +22,28 @@ export function mockGetNotifications(params) {
 
 export function mockGetUnreadCount() {
   const unread = getMyNotifications().filter((item) => !item.isRead).length;
-  return mockOk({ unreadCount: unread });
+  return mockOk({ count: unread });
 }
 
 export function mockMarkNotificationRead(id) {
   const found = db.notifications.find((item) => item.id === id);
   if (!found) return mockFail("NOTIFICATION_NOT_FOUND", 404);
-  found.isRead = true;
-  found.readAt = new Date().toISOString();
+  if (!found.isRead) {
+    found.isRead = true;
+    found.readAt = new Date().toISOString();
+  }
   return mockOk(found);
 }
 
 export function mockMarkAllNotificationsRead() {
   const now = new Date().toISOString();
+  let updatedCount = 0;
   for (const item of getMyNotifications()) {
-    item.isRead = true;
-    item.readAt = now;
+    if (!item.isRead) {
+      item.isRead = true;
+      item.readAt = now;
+      updatedCount = updatedCount + 1;
+    }
   }
-  return mockOk({ updated: true });
+  return mockOk({ updated: updatedCount });
 }

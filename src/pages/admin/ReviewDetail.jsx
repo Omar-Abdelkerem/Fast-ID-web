@@ -14,6 +14,7 @@ import { useLanguage } from "../../context/LanguageContext";
 import { useToast } from "../../context/ToastContext";
 import { openFile } from "../../utils/download";
 import { formatDate, formatDateTime } from "../../utils/format";
+import { getErrorText } from "../../utils/validators";
 import ApplicationSections from "./reviewDetail/ApplicationSections";
 import { ApproveModal, RejectModal, RevokeModal } from "./reviewDetail/DecisionModals";
 
@@ -64,7 +65,7 @@ export default function ReviewDetail() {
       setActiveModal("");
       await loadApplication(false);
     } catch (error) {
-      toast.error(error.code === "INVALID_STATUS_TRANSITION" ? t("adminReview.changedMeanwhile") : t("errors." + (error.code || "UNKNOWN")));
+      toast.error(error.code === "INVALID_STATUS_TRANSITION" ? t("adminReview.changedMeanwhile") : getErrorText(error.code, t, "adminReview.errors."));
       setActiveModal("");
       if (error.code === "INVALID_STATUS_TRANSITION" || error.code === "CREDENTIAL_NOT_ACTIVE") await loadApplication(false);
     }
@@ -81,7 +82,7 @@ export default function ReviewDetail() {
         openFile(response);
       }
     } catch (error) {
-      toast.error(t("errors." + (error.code || "UNKNOWN")));
+      toast.error(getErrorText(error.code, t, "adminReview.errors."));
     }
     setIsBusy(false);
   }

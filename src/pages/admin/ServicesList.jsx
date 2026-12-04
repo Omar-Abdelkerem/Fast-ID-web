@@ -12,6 +12,7 @@ import StatusBadge from "../../components/StatusBadge";
 import { useLanguage } from "../../context/LanguageContext";
 import { useToast } from "../../context/ToastContext";
 import { formatDate } from "../../utils/format";
+import { getErrorText } from "../../utils/validators";
 
 export default function ServicesList() {
   const { language, t, localize } = useLanguage();
@@ -51,7 +52,9 @@ export default function ServicesList() {
       setPendingAction(null);
       await loadServices();
     } catch (error) {
-      toast.error(t("errors." + (error.code || "UNKNOWN")));
+      toast.error(getErrorText(error.code, t, "adminServices.errors."));
+      setPendingAction(null);
+      await loadServices();
     }
     setIsRunning(false);
   }
@@ -119,8 +122,8 @@ export default function ServicesList() {
         onClose={() => setPendingAction(null)}
         onConfirm={handleConfirmAction}
         isLoading={isRunning}
-        title={pendingAction ? t("adminServices.actions." + pendingAction.type) : ""}
-        message={pendingAction ? localize(pendingAction.service.draft.name) : ""}
+        title={pendingAction ? t("adminServices.confirm." + pendingAction.type + ".title") : ""}
+        message={pendingAction ? t("adminServices.confirm." + pendingAction.type + ".message").replace("{name}", localize(pendingAction.service.draft.name)) : ""}
       />
     </div>
   );

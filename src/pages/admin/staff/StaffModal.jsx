@@ -6,7 +6,7 @@ import FormField from "../../../components/FormField";
 import Modal from "../../../components/Modal";
 import { useLanguage } from "../../../context/LanguageContext";
 import { useToast } from "../../../context/ToastContext";
-import { checkPassword, isValidEmail, isValidFullName, isValidPhone, normalizePhone } from "../../../utils/validators";
+import { checkPassword, getErrorText, isValidEmail, isValidFullName, isValidPhone, normalizePhone } from "../../../utils/validators";
 
 export default function StaffModal({ staff, governorates, onClose, onSaved }) {
   const isNew = !staff;
@@ -58,7 +58,7 @@ export default function StaffModal({ staff, governorates, onClose, onSaved }) {
       }
       onSaved();
     } catch (error) {
-      toast.error(t("errors." + (error.code || "UNKNOWN")));
+      toast.error(getErrorText(error.code, t, "adminPeople.errors."));
     }
     setIsSaving(false);
   }

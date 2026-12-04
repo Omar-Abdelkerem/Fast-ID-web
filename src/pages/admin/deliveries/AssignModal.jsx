@@ -5,6 +5,7 @@ import { assignAdminDelivery } from "../../../api/adminDeliveries";
 import Modal from "../../../components/Modal";
 import { useLanguage } from "../../../context/LanguageContext";
 import { useToast } from "../../../context/ToastContext";
+import { getErrorText } from "../../../utils/validators";
 
 export default function AssignModal({ delivery, agents, onClose, onAssigned }) {
   const { t } = useLanguage();
@@ -20,7 +21,7 @@ export default function AssignModal({ delivery, agents, onClose, onAssigned }) {
       toast.success(t("adminDeliveries.assign.success"));
       onAssigned();
     } catch (error) {
-      toast.error(t("errors." + (error.code || "UNKNOWN")));
+      toast.error(getErrorText(error.code, t, "adminDeliveries.errors."));
     }
     setIsSaving(false);
   }
@@ -41,7 +42,7 @@ export default function AssignModal({ delivery, agents, onClose, onAssigned }) {
         <div>
           <label htmlFor="assign-agent" className="label">{t("adminDeliveries.columns.agent")}</label>
           <select id="assign-agent" className="select" value={agentId} onChange={(event) => setAgentId(event.target.value)}>
-            <option value="">{t("adminDeliveries.assign.choose")}</option>
+            <option value="">{t("adminDeliveries.assign.pick")}</option>
             {agents.map((agent) => (
               <option key={agent.id} value={agent.id}>{agent.fullName} ({agent.governorate || "—"})</option>
             ))}

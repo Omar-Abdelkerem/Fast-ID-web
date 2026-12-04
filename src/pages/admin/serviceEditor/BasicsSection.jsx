@@ -41,10 +41,10 @@ export default function BasicsSection({ form, errors, isNew, onChange }) {
           </select>
         </FormField>
         <FormField id="svc-fee" label={t("adminServices.editor.fee")} hint={t("adminServices.editor.feeHint")} error={errors.feeEgp}>
-          <input id="svc-fee" type="number" step="0.01" min="0" className="input" value={form.feeEgp} onChange={(event) => onChange("feeEgp", event.target.value)} />
+          <input id="svc-fee" type="number" step="0.01" min="0" max="100000" className="input" value={form.feeEgp} onChange={(event) => onChange("feeEgp", event.target.value)} />
         </FormField>
         <FormField id="svc-sla" label={t("adminServices.editor.slaDays")} error={errors.slaDays}>
-          <input id="svc-sla" type="number" min="1" max="365" className="input" value={form.slaDays} onChange={(event) => onChange("slaDays", event.target.value)} />
+          <input id="svc-sla" type="number" min="1" max="90" className="input" value={form.slaDays} onChange={(event) => onChange("slaDays", event.target.value)} />
         </FormField>
       </div>
 
@@ -56,7 +56,7 @@ export default function BasicsSection({ form, errors, isNew, onChange }) {
         {!form.neverExpires ? (
           <div className="w-40">
             <FormField id="svc-validity" label={t("adminServices.editor.validityYears")} error={errors.validityYears}>
-              <input id="svc-validity" type="number" min="1" max="50" className="input" value={form.validityYears} onChange={(event) => onChange("validityYears", event.target.value)} />
+              <input id="svc-validity" type="number" min="1" max="30" className="input" value={form.validityYears} onChange={(event) => onChange("validityYears", event.target.value)} />
             </FormField>
           </div>
         ) : null}

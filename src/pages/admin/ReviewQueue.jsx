@@ -15,6 +15,7 @@ import { useLanguage } from "../../context/LanguageContext";
 import { useToast } from "../../context/ToastContext";
 import { saveFile } from "../../utils/download";
 import { formatDate } from "../../utils/format";
+import { getErrorText } from "../../utils/validators";
 import QueueFilters from "./reviewQueue/QueueFilters";
 
 const emptyFilters = { statuses: [], serviceId: "", governorate: "", overdue: false, q: "", fromDate: "", toDate: "", sort: "-submittedAt" };
@@ -78,7 +79,7 @@ export default function ReviewQueue() {
       const response = await exportAdminApplications(buildFilterParams());
       saveFile(response);
     } catch (error) {
-      toast.error(error.code === "EXPORT_TOO_LARGE" ? t("adminReview.export.tooLarge") : t("errors." + (error.code || "UNKNOWN")));
+      toast.error(error.code === "EXPORT_TOO_LARGE" ? t("adminReview.export.tooLarge") : getErrorText(error.code, t, "adminReview.errors."));
     }
     setIsExporting(false);
   }

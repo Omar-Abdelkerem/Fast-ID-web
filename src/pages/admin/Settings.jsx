@@ -9,7 +9,7 @@ import Spinner from "../../components/Spinner";
 import { useLanguage } from "../../context/LanguageContext";
 import { useToast } from "../../context/ToastContext";
 import { formatDateTime } from "../../utils/format";
-import { isValidEmail, isValidPhone, normalizePhone } from "../../utils/validators";
+import { getErrorText, isValidEmail, isValidPhone, normalizePhone } from "../../utils/validators";
 
 export default function Settings() {
   const { language, t } = useLanguage();
@@ -79,7 +79,7 @@ export default function Settings() {
       setSaved(result.data);
       toast.success(t("adminDashboard.settings.saved"));
     } catch (error) {
-      toast.error(t("errors." + (error.code || "UNKNOWN")));
+      toast.error(getErrorText(error.code, t));
     }
     setIsSaving(false);
   }

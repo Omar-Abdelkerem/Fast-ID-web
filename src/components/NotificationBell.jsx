@@ -21,15 +21,17 @@ export default function NotificationBell() {
   const [isOpen, setIsOpen] = useState(false);
   const [items, setItems] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [isUpdating, setIsUpdating] = useState(false);
   const [hasError, setHasError] = useState(false);
   const [usePolling, setUsePolling] = useState(useMocks || typeof EventSource === "undefined");
 
   const isAllowed = Boolean(user && !user.mustChangePassword);
+  const userId = user ? user.id : "";
 
   async function loadUnreadCount() {
     try {
       const result = await getUnreadCount();
-      setUnreadCount(result.data.unreadCount || 0);
+      setUnreadCount(result.data.count || 0);
     } catch {
       // Ignore background count errors so we do not spam the user.
     }
@@ -47,19 +49,38 @@ export default function NotificationBell() {
     setIsLoading(false);
   }
 
-  // Open the live SSE stream once; if it fails (or in mock mode), fall back to 30s polling.
+  // Open the live SSE stream once per logged-in user; fall back to 30s polling if it fails.
   useEffect(() => {
-    if (!isAllowed) return;
+    if (!isAllowed) {
+      setUnreadCount(0);
+      setItems([]);
+      if (!useMocks && typeof EventSource !== "undefined") setUsePolling(false);
+      return;
+    }
     loadUnreadCount();
+    const handleSync = () => loadUnreadCount();
+    window.addEventListener("fastid:notifications-changed", handleSync);
     if (usePolling) {
       const timerId = setInterval(loadUnreadCount, 30000);
-      return () => clearInterval(timerId);
+      return () => {
+        clearInterval(timerId);
+        window.removeEventListener("fastid:notifications-changed", handleSync);
+      };
     }
+    let hasConnectedOnce = false;
     const stream = new EventSource(getNotificationsStreamUrl(), { withCredentials: true });
+    stream.addEventListener("open", () => {
+      if (hasConnectedOnce) {
+        loadUnreadCount();
+        window.dispatchEvent(new CustomEvent("fastid:notifications-changed"));
+      }
+      hasConnectedOnce = true;
+    });
     stream.addEventListener("notification", (event) => {
       try {
         const incoming = JSON.parse(event.data);
         setUnreadCount((count) => count + 1);
+        setItems((list) => [incoming, ...list.filter((item) => item.id !== incoming.id)].slice(0, 5));
         toast.info(localize(incoming.title));
         window.dispatchEvent(new CustomEvent("fastid:notifications-changed"));
       } catch {
@@ -70,9 +91,12 @@ export default function NotificationBell() {
       stream.close();
       setUsePolling(true);
     };
-    return () => stream.close();
+    return () => {
+      stream.close();
+      window.removeEventListener("fastid:notifications-changed", handleSync);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAllowed, usePolling]);
+  }, [isAllowed, userId, usePolling]);
 
   // Close the dropdown when the user clicks outside or presses Escape.
   useEffect(() => {
@@ -100,33 +124,68 @@ export default function NotificationBell() {
   }
 
   async function handleDropdownAction(action) {
-    if (action === "CLOSE") { setIsOpen(false); return; }
-    if (action === "MARK_ALL") {
-      await markAllNotificationsRead();
-      setUnreadCount(0);
-      setItems((list) => list.map((item) => ({ ...item, isRead: true })));
-      window.dispatchEvent(new CustomEvent("fastid:notifications-changed"));
+    if (action === "CLOSE") {
+      setIsOpen(false);
       return;
     }
-    if (!action.isRead) {
-      await markNotificationRead(action.id);
-      setUnreadCount((count) => Math.max(0, count - 1));
-      window.dispatchEvent(new CustomEvent("fastid:notifications-changed"));
+    if (isUpdating) return;
+    setIsUpdating(true);
+    try {
+      if (action === "MARK_ALL") {
+        await markAllNotificationsRead();
+        setUnreadCount(0);
+        setItems((list) => list.map((item) => ({ ...item, isRead: true })));
+        toast.success(t("notifications.toasts.allRead"));
+        window.dispatchEvent(new CustomEvent("fastid:notifications-changed"));
+        setIsUpdating(false);
+        return;
+      }
+      if (!action.isRead) {
+        await markNotificationRead(action.id);
+        setUnreadCount((count) => Math.max(0, count - 1));
+        window.dispatchEvent(new CustomEvent("fastid:notifications-changed"));
+      }
+      setIsOpen(false);
+      const link = getNotificationLink(action);
+      if (link) navigate(link);
+    } catch {
+      toast.error(t("errors.UNKNOWN"));
     }
-    setIsOpen(false);
-    const link = getNotificationLink(action);
-    if (link) navigate(link);
+    setIsUpdating(false);
   }
 
   const badgeText = unreadCount > 9 ? "9+" : String(unreadCount);
+  const bellLabel = unreadCount > 0
+    ? t("notifications.bell.unreadCount").replace("{count}", String(unreadCount))
+    : t("notifications.bell.label");
 
   return (
     <div ref={boxRef} className="relative">
-      <button type="button" onClick={handleBellClick} aria-label={t("notifications.bell.label")} className="relative inline-flex items-center justify-center rounded-xl border border-line bg-white p-2 text-navy hover:bg-sky dark:border-[#2f3670] dark:bg-[#1b2048] dark:text-sky dark:hover:bg-[#232963]">
+      <button
+        type="button"
+        onClick={handleBellClick}
+        aria-label={bellLabel}
+        aria-haspopup="true"
+        aria-expanded={isOpen}
+        className="relative inline-flex items-center justify-center rounded-xl border border-line bg-white p-2 text-navy hover:bg-sky dark:border-[#2f3670] dark:bg-[#1b2048] dark:text-sky dark:hover:bg-[#232963]"
+      >
         <span className="material-icons text-[18px]" aria-hidden="true">notifications</span>
-        {unreadCount > 0 ? <span className="absolute -end-1 -top-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold text-white">{badgeText}</span> : null}
+        {unreadCount > 0 ? (
+          <span className="absolute -end-1 -top-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold text-white">
+            {badgeText}
+          </span>
+        ) : null}
       </button>
-      {isOpen ? <NotificationDropdown items={items} isLoading={isLoading} hasError={hasError} unreadCount={unreadCount} onRetry={loadLatest} onItemClick={handleDropdownAction} /> : null}
+      {isOpen ? (
+        <NotificationDropdown
+          items={items}
+          isLoading={isLoading}
+          hasError={hasError}
+          unreadCount={unreadCount}
+          onRetry={loadLatest}
+          onItemClick={handleDropdownAction}
+        />
+      ) : null}
     </div>
   );
 }
