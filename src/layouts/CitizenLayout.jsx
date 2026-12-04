@@ -91,7 +91,7 @@ export function CitizenLayout({ children }) {
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-line bg-white px-4 py-3 dark:border-[#2f3670] dark:bg-[#1b2048]">
             <div className="flex items-center gap-3">
-              <button type="button" onClick={() => setIsDrawerOpen(true)} aria-label={t("nav.menu")} className="rounded-lg p-1.5 text-navy hover:bg-sky lg:hidden dark:text-white">
+              <button type="button" onClick={() => setIsDrawerOpen(true)} aria-label={t("buttons.openMenu")} className="rounded-lg p-1.5 text-navy hover:bg-sky lg:hidden dark:text-white">
                 <span className="material-icons" aria-hidden="true">menu</span>
               </button>
               <span className="text-sm font-bold text-navy dark:text-white">{user ? user.fullName : ""}</span>

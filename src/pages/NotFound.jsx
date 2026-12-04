@@ -21,7 +21,7 @@ export default function NotFound() {
         </h1>
         <p className="mt-2 text-sm text-muted">{t("pages.notFoundMessage")}</p>
         <Link to={homePath} className="btn-primary mt-6">
-          {t("pages.goHome")}
+          {user ? t("app.goToDashboard") : t("buttons.goHome")}
         </Link>
       </div>
     </div>

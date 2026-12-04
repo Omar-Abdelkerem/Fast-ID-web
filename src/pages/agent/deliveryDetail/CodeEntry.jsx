@@ -16,7 +16,7 @@ export default function CodeEntry({ deliveryId, isLocked, onLocked, onDelivered 
     event.preventDefault();
     const digits = code.replace(/\D/g, "");
     if (digits.length !== 6) {
-      setErrorText(t("agent.code.invalid"));
+      setErrorText(t("agent.code.label"));
       return;
     }
     setErrorText("");
@@ -28,7 +28,9 @@ export default function CodeEntry({ deliveryId, isLocked, onLocked, onDelivered 
     } catch (error) {
       if (error.code === "DELIVERY_CODE_LOCKED") {
         onLocked();
-        setErrorText(t("errors.DELIVERY_CODE_LOCKED"));
+        setErrorText(t("agent.errors.DELIVERY_CODE_LOCKED"));
+      } else if (error.code === "INVALID_DELIVERY_CODE") {
+        setErrorText(t("agent.errors.INVALID_DELIVERY_CODE"));
       } else {
         setErrorText(t("errors." + (error.code || "UNKNOWN")));
       }
@@ -55,7 +57,7 @@ export default function CodeEntry({ deliveryId, isLocked, onLocked, onDelivered 
       />
       {errorText ? <p role="alert" className="field-error">{errorText}</p> : null}
       <button type="submit" disabled={isLocked || isSubmitting} className="btn-primary min-h-[52px] w-full text-base">
-        {isSubmitting ? t("loading") : t("agent.code.submit")}
+        {isSubmitting ? t("agent.code.confirming") : t("agent.code.confirm")}
       </button>
     </form>
   );

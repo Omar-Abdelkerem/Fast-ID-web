@@ -48,7 +48,7 @@ export default function DeliveryPanel({ deliveryId, governorates, onClose, onAss
       <button type="button" className="btn-secondary btn-sm" onClick={onClose}>{t("buttons.close")}</button>
       {canAssign ? (
         <button type="button" className="btn-primary btn-sm" onClick={() => onAssign(delivery)}>
-          {delivery.agent ? t("adminDeliveries.assign.reassign") : t("adminDeliveries.assign.button")}
+          {delivery.agent ? t("adminDeliveries.assign.reassign") : t("adminDeliveries.assign.assign")}
         </button>
       ) : null}
     </>

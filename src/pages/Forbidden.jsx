@@ -19,7 +19,7 @@ export default function Forbidden() {
         </h1>
         <p className="mt-2 text-sm text-muted">{t("pages.forbiddenMessage")}</p>
         <Link to={homePath} className="btn-primary mt-6">
-          {t("pages.goHome")}
+          {user ? t("app.goToDashboard") : t("buttons.goHome")}
         </Link>
       </div>
     </div>

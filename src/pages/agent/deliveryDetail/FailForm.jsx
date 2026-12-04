@@ -33,7 +33,7 @@ export default function FailForm({ deliveryId, isEmphasised, onDone }) {
   if (!isOpen && !isEmphasised) {
     return (
       <button type="button" onClick={() => setIsOpen(true)} className="btn-danger min-h-[48px] w-full">
-        {t("agent.fail.button")}
+        {t("agent.fail.title")}
       </button>
     );
   }
@@ -42,13 +42,15 @@ export default function FailForm({ deliveryId, isEmphasised, onDone }) {
     <form onSubmit={handleFormSubmit} className="card space-y-3 border-danger">
       <h2 className="font-bold text-danger">{t("agent.fail.title")}</h2>
       <div>
-        <label htmlFor="fail-reason-code" className="label">{t("agent.fail.reason")}</label>
+        <label htmlFor="fail-reason-code" className="label">{t("agent.fail.reasonCode")}</label>
         <select id="fail-reason-code" className="select" value={reasonCode} onChange={(e) => setReasonCode(e.target.value)}>
           {failureReasons.map((code) => <option key={code} value={code}>{t("agent.reasons." + code)}</option>)}
         </select>
       </div>
       <div>
-        <label htmlFor="fail-note" className="label">{t("agent.fail.note")}</label>
+        <label htmlFor="fail-note" className="label">
+          {reasonCode === "OTHER" ? t("agent.fail.reasonRequired") : t("agent.fail.reasonOptional")}
+        </label>
         <textarea id="fail-note" rows={2} maxLength={300} className="textarea" value={reason} onChange={(e) => setReason(e.target.value)} />
       </div>
       <div className="flex gap-2">
@@ -56,7 +58,7 @@ export default function FailForm({ deliveryId, isEmphasised, onDone }) {
           {t("buttons.cancel")}
         </button>
         <button type="submit" disabled={isSubmitting} className="btn-danger flex-1">
-          {isSubmitting ? t("loading") : t("agent.fail.confirm")}
+          {isSubmitting ? t("agent.fail.sending") : t("agent.fail.submit")}
         </button>
       </div>
     </form>

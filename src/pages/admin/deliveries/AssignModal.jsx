@@ -41,7 +41,7 @@ export default function AssignModal({ delivery, agents, onClose, onAssigned }) {
         <div>
           <label htmlFor="assign-agent" className="label">{t("adminDeliveries.columns.agent")}</label>
           <select id="assign-agent" className="select" value={agentId} onChange={(event) => setAgentId(event.target.value)}>
-            <option value="">{t("adminDeliveries.assign.choose")}</option>
+            <option value="">{t("adminDeliveries.assign.pick")}</option>
             {agents.map((agent) => (
               <option key={agent.id} value={agent.id}>{agent.fullName} ({agent.governorate || "—"})</option>
             ))}
