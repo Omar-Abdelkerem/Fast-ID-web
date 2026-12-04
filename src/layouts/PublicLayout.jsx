@@ -57,7 +57,7 @@ export function PublicLayout({ children }) {
       ) : null}
 
       <header className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur dark:border-[#2f3670] dark:bg-[#1b2048]/95">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-6">
             <Link to="/"><BrandLogo /></Link>
             <nav className="hidden items-center gap-4 text-sm font-semibold sm:flex">
@@ -84,6 +84,15 @@ export function PublicLayout({ children }) {
               </>
             )}
           </div>
+
+          <nav className="flex w-full items-center gap-4 border-t border-line pt-2 text-sm font-semibold dark:border-[#2f3670] sm:hidden">
+            <NavLink to="/services" className={({ isActive }) => (isActive ? "text-blue dark:text-[#8da0ff]" : "text-navy hover:text-blue dark:text-sky")}>
+              {t("nav.services")}
+            </NavLink>
+            <NavLink to="/verify" className={({ isActive }) => (isActive ? "text-blue dark:text-[#8da0ff]" : "text-navy hover:text-blue dark:text-sky")}>
+              {t("nav.verify")}
+            </NavLink>
+          </nav>
         </div>
       </header>
 
