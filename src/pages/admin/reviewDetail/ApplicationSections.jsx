@@ -104,6 +104,26 @@ export default function ApplicationSections({ application, fields, onPreviewAtta
           <Link to="/admin/deliveries" className="link mt-2 inline-block text-sm">{t("adminReview.delivery.open")}</Link>
         </section>
       ) : null}
+
+      {Array.isArray(application.statusHistory) && application.statusHistory.length > 0 ? (
+        <section className="card">
+          <h2 className="mb-3 text-lg font-bold">{t("adminReview.history.title")}</h2>
+          <ol className="divide-y divide-line text-sm dark:divide-[#2f3670]">
+            {application.statusHistory.map((entry, idx) => (
+              <li key={idx} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <StatusBadge kind="application" value={entry.status || entry.toStatus} />
+                  <span className="text-xs text-muted">
+                    {entry.actor && entry.actor.fullName ? entry.actor.fullName : t("adminReview.history.system")}
+                  </span>
+                  {entry.note ? <span className="text-xs">{entry.note}</span> : null}
+                </div>
+                <span className="text-xs text-muted">{formatDateTime(entry.at || entry.createdAt, language)}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : null}
     </div>
   );
 }
