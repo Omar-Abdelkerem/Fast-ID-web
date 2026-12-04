@@ -1,6 +1,6 @@
 // ToastContext.jsx: shows short success, error and info messages at the top of the screen.
 // Used by main.jsx (ToastProvider) and by any page through useToast().
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { useLanguage } from "./LanguageContext";
 
 const ToastContext = createContext(null);
@@ -11,22 +11,36 @@ const styleByType = {
   info: "border-blue/30 bg-sky text-navy",
 };
 
-let nextToastId = 1;
-
 export function ToastProvider({ children }) {
   const { t } = useLanguage();
   const [toasts, setToasts] = useState([]);
+  const nextIdRef = useRef(1);
+  const timersRef = useRef(new Map());
+
+  useEffect(() => {
+    const timers = timersRef.current;
+    return () => {
+      for (const timerId of timers.values()) clearTimeout(timerId);
+      timers.clear();
+    };
+  }, []);
 
   function dismissToast(id) {
+    const timerId = timersRef.current.get(id);
+    if (timerId) {
+      clearTimeout(timerId);
+      timersRef.current.delete(id);
+    }
     setToasts((list) => list.filter((item) => item.id !== id));
   }
 
   function addToast(type, message) {
     if (!message) return;
-    const id = nextToastId;
-    nextToastId = nextToastId + 1;
+    const id = nextIdRef.current;
+    nextIdRef.current = nextIdRef.current + 1;
     setToasts((list) => [...list, { id: id, type: type, message: message }]);
-    setTimeout(() => dismissToast(id), 5000);
+    const timerId = setTimeout(() => dismissToast(id), 5000);
+    timersRef.current.set(id, timerId);
   }
 
   const toastApi = {

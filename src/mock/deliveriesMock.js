@@ -29,11 +29,13 @@ export function mockGetAdminDelivery(id) {
 export function mockAssignDelivery(id, agentId) {
   const delivery = db.deliveries.find((item) => item.id === id);
   if (!delivery) return mockFail("DELIVERY_NOT_FOUND", 404);
-  const agent = db.users.find((item) => item.id === agentId && item.role === "AGENT");
-  if (!agent) return mockFail("USER_NOT_FOUND", 404);
+  const agent = db.users.find((item) => item.id === agentId && item.role === "AGENT" && item.isActive);
+  if (!agent) return mockFail("AGENT_NOT_FOUND", 404);
+  const now = new Date().toISOString();
   delivery.agent = { id: agent.id, fullName: agent.fullName };
   delivery.status = "ASSIGNED";
-  delivery.updatedAt = new Date().toISOString();
+  delivery.assignedAt = now;
+  delivery.updatedAt = now;
   return mockOk(delivery);
 }
 
@@ -65,12 +67,12 @@ export function mockConfirmAgentDelivery(id, code) {
   const delivery = db.deliveries.find((item) => item.id === id);
   if (!delivery) return mockFail("DELIVERY_NOT_FOUND", 404);
   if (delivery.wrongCodeAttempts >= 5) {
-    return mockFail("DELIVERY_CODE_LOCKED", 429);
+    return mockFail("DELIVERY_CODE_LOCKED", 409);
   }
   if (String(code) !== String(delivery.deliveryCode)) {
     delivery.wrongCodeAttempts = (delivery.wrongCodeAttempts || 0) + 1;
     if (delivery.wrongCodeAttempts >= 5) {
-      return mockFail("DELIVERY_CODE_LOCKED", 429);
+      return mockFail("DELIVERY_CODE_LOCKED", 409);
     }
     return mockFail("INVALID_DELIVERY_CODE", 400);
   }

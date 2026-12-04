@@ -52,7 +52,14 @@ export function mockExportAdminApplications(params) {
 export function mockGetAdminApplication(id) {
   const found = db.applications.find((item) => item.id === id && item.status !== "DRAFT");
   if (!found) return mockFail("APPLICATION_NOT_FOUND", 404);
-  return mockOk(found);
+  const copy = structuredClone(found);
+  if (copy.delivery) {
+    const safeDelivery = { ...copy.delivery };
+    delete safeDelivery.deliveryCode;
+    copy.deliveryRecord = safeDelivery;
+    delete copy.delivery;
+  }
+  return mockOk(copy);
 }
 
 export function mockStartReview(id) {
@@ -69,7 +76,7 @@ export function mockApproveApplication(id, note) {
   const now = new Date().toISOString();
   found.status = "APPROVED";
   found.decision = { outcome: "APPROVED", decidedAt: now, note: note || null };
-  found.credential = { id: nextId(), credentialNumber: "CRD-2026-" + Math.floor(100000 + Math.random() * 900000), status: "ACTIVE", qrToken: "tok_" + nextId(), issuedAt: now, expiresAt: null };
+  found.credential = { id: nextId(), number: "CRD-2026-" + Math.floor(100000 + Math.random() * 900000), status: "ACTIVE", qrToken: "tok_" + nextId(), issuedAt: now, expiresAt: null };
   found.delivery = { id: nextId(), status: "PENDING_ASSIGNMENT", deliveryCode: "123456", attempts: 0, lastFailure: null, agent: null };
   found.updatedAt = now;
   return mockOk(found);

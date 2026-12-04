@@ -95,7 +95,7 @@ export function createSeedCredentials() {
 
 export function createSeedNotifications() {
   return [
-    { id: "notif-1", userId: mockUsers.CITIZEN.id, type: "DELIVERY_OUT", isRead: false, readAt: null, title: { ar: "طلبك في الطريق للتوصيل", en: "Your document is out for delivery" }, body: { ar: "المندوب كريم أحمد في طريقه إليك لتسليم بطاقة الرقم القومي.", en: "Agent Karim Ahmed is on the way with your National ID Card." }, entity: { type: "APPLICATION", id: "app-003" }, createdAt: daysAgo(1) },
+    { id: "notif-1", userId: mockUsers.CITIZEN.id, type: "DELIVERY_OUT_FOR_DELIVERY", isRead: false, readAt: null, title: { ar: "طلبك في الطريق للتوصيل", en: "Your document is out for delivery" }, body: { ar: "المندوب كريم أحمد في طريقه إليك لتسليم بطاقة الرقم القومي.", en: "Agent Karim Ahmed is on the way with your National ID Card." }, entity: { type: "APPLICATION", id: "app-003" }, createdAt: daysAgo(1) },
     { id: "notif-2", userId: mockUsers.CITIZEN.id, type: "APPLICATION_APPROVED", isRead: true, readAt: daysAgo(2), title: { ar: "تمت الموافقة على طلبك", en: "Your application was approved" }, body: { ar: "تمت الموافقة على طلب بطاقة الرقم القومي رقم APP-2026-000103.", en: "Application APP-2026-000103 was approved." }, entity: { type: "APPLICATION", id: "app-003" }, createdAt: daysAgo(3) },
     { id: "notif-3", userId: mockUsers.AGENT.id, type: "DELIVERY_ASSIGNED", isRead: false, readAt: null, title: { ar: "تم تعيين مهمة توصيل جديدة", en: "New delivery assigned" }, body: { ar: "تم إسناد التوصيل رقم APP-2026-000101 إليك في الجيزة.", en: "Delivery APP-2026-000101 in Giza was assigned to you." }, entity: { type: "DELIVERY", id: "del-003" }, createdAt: daysAgo(1) },
   ];
