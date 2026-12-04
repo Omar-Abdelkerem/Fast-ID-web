@@ -5,13 +5,13 @@ import { failAgentDelivery } from "../../../api/agentDeliveries";
 import { useLanguage } from "../../../context/LanguageContext";
 import { useToast } from "../../../context/ToastContext";
 
-const failureReasons = ["RECIPIENT_ABSENT", "WRONG_ADDRESS", "REFUSED", "UNREACHABLE", "OTHER"];
+const failureReasons = ["CITIZEN_UNAVAILABLE", "WRONG_ADDRESS", "CITIZEN_REFUSED", "OTHER"];
 
 export default function FailForm({ deliveryId, isEmphasised, onDone }) {
   const { t } = useLanguage();
   const toast = useToast();
   const [isOpen, setIsOpen] = useState(Boolean(isEmphasised));
-  const [reasonCode, setReasonCode] = useState("RECIPIENT_ABSENT");
+  const [reasonCode, setReasonCode] = useState("CITIZEN_UNAVAILABLE");
   const [reason, setReason] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
