@@ -38,6 +38,7 @@ export default function FailForm({ deliveryId, isEmphasised, onDone }) {
       onDone();
     } catch (error) {
       toast.error(getErrorText(error.code, t, "agent.errors."));
+      if (error.code === "INVALID_STATUS_TRANSITION") onDone();
     }
     setIsSubmitting(false);
   }
