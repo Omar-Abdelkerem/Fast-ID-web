@@ -19,12 +19,14 @@ const licService = { id: "driving-license", name: { ar: "رخصة قيادة", e
 const birthService = { id: "birth-certificate", name: { ar: "شهادة ميلاد مميكنة", en: "Digital Birth Certificate" }, category: "CIVIL_RECORD", version: 1 };
 
 export function createSeedApplications() {
+  const agentInfo = { id: mockUsers.AGENT.id, fullName: mockUsers.AGENT.fullName, phone: mockUsers.AGENT.phone };
   return [
     {
       id: "app-001", applicationNumber: "APP-2026-000101", status: "SUBMITTED",
       service: nidService, serviceVersion: 1, citizen: mockUsers.CITIZEN,
-      answers: { reason: "REPLACEMENT", notes: "Lost last week" },
-      attachments: [{ id: "att-1", requirementKey: "personalPhoto", fileName: "photo.jpg", mimeType: "image/jpeg", sizeBytes: 145000, uploadedAt: daysAgo(2) }],
+      data: { reason: "REPLACEMENT", notes: "Lost last week" },
+      statusHistory: [{ status: "SUBMITTED", at: daysAgo(2) }],
+      attachments: [{ id: "att-1", requirementKey: "personalPhoto", originalName: "photo.jpg", mimeType: "image/jpeg", sizeBytes: 145000, uploadedAt: daysAgo(2) }],
       deliveryAddress: address,
       payment: { status: "PAID", amount: { amount: 5000, currency: "EGP" }, paidAt: daysAgo(2) },
       submittedAt: daysAgo(2), dueAt: daysFromNow(1), isOverdue: false,
@@ -34,8 +36,9 @@ export function createSeedApplications() {
     {
       id: "app-002", applicationNumber: "APP-2026-000102", status: "UNDER_REVIEW",
       service: licService, serviceVersion: 1, citizen: mockUsers.CITIZEN,
-      answers: { licenseClass: "PRIVATE", hasPreviousLicense: false },
-      attachments: [{ id: "att-2", requirementKey: "medicalCertificate", fileName: "medical.pdf", mimeType: "application/pdf", sizeBytes: 320000, uploadedAt: daysAgo(6) }],
+      data: { licenseClass: "PRIVATE", hasPreviousLicense: false },
+      statusHistory: [{ status: "SUBMITTED", at: daysAgo(6) }, { status: "UNDER_REVIEW", at: daysAgo(5) }],
+      attachments: [{ id: "att-2", requirementKey: "medicalCertificate", originalName: "medical.pdf", mimeType: "application/pdf", sizeBytes: 320000, uploadedAt: daysAgo(6) }],
       deliveryAddress: address,
       payment: { status: "PAID", amount: { amount: 12000, currency: "EGP" }, paidAt: daysAgo(6) },
       submittedAt: daysAgo(6), dueAt: daysAgo(1), isOverdue: true,
@@ -45,29 +48,35 @@ export function createSeedApplications() {
     {
       id: "app-003", applicationNumber: "APP-2026-000103", status: "OUT_FOR_DELIVERY",
       service: nidService, serviceVersion: 1, citizen: mockUsers.CITIZEN,
-      answers: { reason: "FIRST_ISSUE" }, attachments: [], deliveryAddress: address,
+      data: { reason: "FIRST_ISSUE" },
+      statusHistory: [{ status: "SUBMITTED", at: daysAgo(4) }, { status: "UNDER_REVIEW", at: daysAgo(3) }, { status: "APPROVED", at: daysAgo(3) }, { status: "OUT_FOR_DELIVERY", at: daysAgo(1) }],
+      attachments: [], deliveryAddress: address,
       payment: { status: "PAID", amount: { amount: 5000, currency: "EGP" }, paidAt: daysAgo(4) },
       submittedAt: daysAgo(4), dueAt: daysFromNow(2), isOverdue: false,
       decision: { outcome: "APPROVED", decidedAt: daysAgo(3), note: "All documents verified" },
-      credential: { id: "cred-001", credentialNumber: "CRD-2026-000001", status: "ACTIVE", qrToken: "tok_active_001", issuedAt: daysAgo(3), expiresAt: daysFromNow(365 * 7) },
-      delivery: { id: "del-001", status: "OUT_FOR_DELIVERY", deliveryCode: "482910", attempts: 0, lastFailure: null, agent: { id: mockUsers.AGENT.id, fullName: mockUsers.AGENT.fullName } },
+      credential: { id: "cred-001", number: "CRD-2026-000001", status: "ACTIVE", qrToken: "tok_active_001", issuedAt: daysAgo(3), expiresAt: daysFromNow(365 * 7) },
+      delivery: { id: "del-001", status: "OUT_FOR_DELIVERY", deliveryCode: "482910", attempts: 0, lastFailure: null, agent: agentInfo },
       createdAt: daysAgo(4), updatedAt: daysAgo(1),
     },
     {
       id: "app-004", applicationNumber: "APP-2026-000104", status: "DELIVERED",
       service: birthService, serviceVersion: 1, citizen: mockUsers.CITIZEN,
-      answers: { childName: "سلمى محمد علي", childBirthDate: "2024-05-10" }, attachments: [], deliveryAddress: address,
+      data: { childName: "سلمى محمد علي", childBirthDate: "2024-05-10" },
+      statusHistory: [{ status: "SUBMITTED", at: daysAgo(10) }, { status: "APPROVED", at: daysAgo(9) }, { status: "DELIVERED", at: daysAgo(8) }],
+      attachments: [], deliveryAddress: address,
       payment: { status: "NOT_REQUIRED", amount: { amount: 0, currency: "EGP" }, paidAt: null },
       submittedAt: daysAgo(10), dueAt: daysAgo(8), isOverdue: false,
       decision: { outcome: "APPROVED", decidedAt: daysAgo(9) },
-      credential: { id: "cred-002", credentialNumber: "CRD-2026-000002", status: "ACTIVE", qrToken: "tok_active_002", issuedAt: daysAgo(9), expiresAt: null },
-      delivery: { id: "del-002", status: "DELIVERED", deliveryCode: "119204", attempts: 1, deliveredAt: daysAgo(8), lastFailure: null, agent: { id: mockUsers.AGENT.id, fullName: mockUsers.AGENT.fullName } },
+      credential: { id: "cred-002", number: "CRD-2026-000002", status: "ACTIVE", qrToken: "tok_active_002", issuedAt: daysAgo(9), expiresAt: null },
+      delivery: { id: "del-002", status: "DELIVERED", deliveryCode: "119204", attempts: 1, deliveredAt: daysAgo(8), lastFailure: null, agent: agentInfo },
       createdAt: daysAgo(10), updatedAt: daysAgo(8),
     },
     {
       id: "app-005", applicationNumber: "APP-2026-000105", status: "REJECTED",
       service: licService, serviceVersion: 1, citizen: mockUsers.CITIZEN,
-      answers: { licenseClass: "MOTORCYCLE" }, attachments: [], deliveryAddress: address,
+      data: { licenseClass: "MOTORCYCLE" },
+      statusHistory: [{ status: "SUBMITTED", at: daysAgo(12) }, { status: "REJECTED", at: daysAgo(11) }],
+      attachments: [], deliveryAddress: address,
       payment: { status: "PAID", amount: { amount: 12000, currency: "EGP" }, paidAt: daysAgo(12) },
       submittedAt: daysAgo(12), dueAt: daysAgo(7), isOverdue: false,
       decision: { outcome: "REJECTED", decidedAt: daysAgo(11), reasonCode: "UNCLEAR_DOCUMENTS", reason: "The medical certificate photo is blurry." },
@@ -79,8 +88,8 @@ export function createSeedApplications() {
 
 export function createSeedCredentials() {
   return [
-    { id: "cred-001", credentialNumber: "CRD-2026-000001", status: "ACTIVE", service: nidService, applicationId: "app-003", holderName: mockUsers.CITIZEN.fullName, qrToken: "tok_active_001", issuedAt: daysAgo(3), expiresAt: daysFromNow(365 * 7), revokedAt: null },
-    { id: "cred-002", credentialNumber: "CRD-2026-000002", status: "ACTIVE", service: birthService, applicationId: "app-004", holderName: mockUsers.CITIZEN.fullName, qrToken: "tok_active_002", issuedAt: daysAgo(9), expiresAt: null, revokedAt: null },
+    { id: "cred-001", number: "CRD-2026-000001", credentialNumber: "CRD-2026-000001", status: "ACTIVE", service: nidService, applicationId: "app-003", holderName: mockUsers.CITIZEN.fullName, qrToken: "tok_active_001", issuedAt: daysAgo(3), expiresAt: daysFromNow(365 * 7), revokedAt: null },
+    { id: "cred-002", number: "CRD-2026-000002", credentialNumber: "CRD-2026-000002", status: "ACTIVE", service: birthService, applicationId: "app-004", holderName: mockUsers.CITIZEN.fullName, qrToken: "tok_active_002", issuedAt: daysAgo(9), expiresAt: null, revokedAt: null },
   ];
 }
 

@@ -38,7 +38,8 @@ export function mockCreateDraft(serviceId) {
     service: { id: service.id, name: service.name, category: service.category, version: service.version },
     serviceVersion: service.version,
     citizen: getActiveMockUser(),
-    answers: {},
+    data: {},
+    statusHistory: [],
     attachments: [],
     deliveryAddress: null,
     payment: { status: service.fee.amount === 0 ? "NOT_REQUIRED" : "UNPAID", amount: service.fee, paidAt: null },
@@ -58,8 +59,8 @@ export function mockCreateDraft(serviceId) {
 export function mockUpdateDraft(id, payload) {
   const application = db.applications.find((item) => item.id === id);
   if (!application) return mockFail("APPLICATION_NOT_FOUND", 404);
-  if (payload.answers !== undefined) application.answers = payload.answers;
-  if (payload.deliveryAddress !== undefined) application.deliveryAddress = payload.deliveryAddress;
+  if (payload.data !== undefined) application.data = { ...application.data, ...payload.data };
+  if (payload.deliveryAddress !== undefined) application.deliveryAddress = { ...(application.deliveryAddress || {}), ...payload.deliveryAddress };
   application.updatedAt = new Date().toISOString();
   return mockOk(application);
 }
@@ -106,7 +107,7 @@ export function mockUploadAttachment(id, requirementKey, file, onProgress) {
   const item = {
     id: nextId(),
     requirementKey: requirementKey,
-    fileName: file ? file.name : "document.pdf",
+    originalName: file ? file.name : "document.pdf",
     mimeType: file ? file.type : "application/pdf",
     sizeBytes: file ? file.size : 10240,
     uploadedAt: new Date().toISOString(),
