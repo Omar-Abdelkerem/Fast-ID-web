@@ -122,7 +122,19 @@ export default function Deliveries() {
       {deliveries.length > 0 ? (
         <div className="card overflow-x-auto p-0">
           <table className="table">
-            <thead><tr><th>{t("adminDeliveries.columns.application")}</th><th>{t("adminDeliveries.columns.service")}</th><th>{t("adminDeliveries.columns.recipient")}</th><th>{t("adminDeliveries.columns.location")}</th><th>{t("adminDeliveries.columns.status")}</th><th>{t("adminDeliveries.columns.agent")}</th><th>{t("adminDeliveries.columns.attempts")}</th><th>{t("adminDeliveries.columns.assignedAt")}</th></tr></thead>
+            <thead>
+              <tr>
+                <th>{t("adminDeliveries.columns.application")}</th>
+                <th>{t("adminDeliveries.columns.service")}</th>
+                <th>{t("adminDeliveries.columns.recipient")}</th>
+                <th>{t("adminDeliveries.columns.location")}</th>
+                <th>{t("adminDeliveries.columns.status")}</th>
+                <th>{t("adminDeliveries.columns.agent")}</th>
+                <th>{t("adminDeliveries.columns.attempts")}</th>
+                <th>{t("adminDeliveries.columns.lastFailure")}</th>
+                <th>{t("adminDeliveries.columns.assignedAt")}</th>
+              </tr>
+            </thead>
             <tbody>
               {deliveries.map((item) => {
                 const addr = item.address || item.deliveryAddress || {};
@@ -130,10 +142,13 @@ export default function Deliveries() {
                   <tr key={item.id} className="cursor-pointer" onClick={() => setOpenId(item.id)}>
                     <td dir="ltr" className="text-start font-semibold text-blue">{item.applicationNumber}</td>
                     <td>{localize(item.service ? item.service.name : item.serviceName)}</td>
-                    <td>{item.recipientName}</td><td>{getGovName(addr.governorate)} · {addr.city}</td>
+                    <td>{item.recipientName}</td>
+                    <td>{getGovName(addr.governorate)} · {addr.city}</td>
                     <td><StatusBadge kind="delivery" value={item.status} /></td>
                     <td>{item.agent ? item.agent.fullName : <span className="text-muted">{t("adminDeliveries.unassigned")}</span>}</td>
-                    <td>{item.attempts}</td><td>{item.assignedAt ? formatDateTime(item.assignedAt, language) : "—"}</td>
+                    <td>{item.attempts}</td>
+                    <td className="text-xs">{item.lastFailure ? t("adminDeliveries.reasons." + item.lastFailure.reasonCode) : "—"}</td>
+                    <td>{item.assignedAt ? formatDateTime(item.assignedAt, language) : "—"}</td>
                   </tr>
                 );
               })}

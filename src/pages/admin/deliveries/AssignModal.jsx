@@ -22,6 +22,7 @@ export default function AssignModal({ delivery, agents, onClose, onAssigned }) {
       onAssigned();
     } catch (error) {
       toast.error(getErrorText(error.code, t, "adminDeliveries.errors."));
+      if (error.code === "INVALID_STATUS_TRANSITION") onAssigned();
     }
     setIsSaving(false);
   }
