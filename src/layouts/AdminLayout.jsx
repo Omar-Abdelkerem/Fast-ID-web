@@ -11,8 +11,8 @@ import { useLanguage } from "../context/LanguageContext";
 import DevRoleBar from "../mock/DevRoleBar";
 
 const adminLinks = [
-  { to: "/admin", labelKey: "nav.admin", icon: "dashboard", end: true },
-  { to: "/admin/applications", labelKey: "nav.applications", icon: "assignment" },
+  { to: "/admin", labelKey: "adminDashboard.nav.dashboard", icon: "dashboard", end: true },
+  { to: "/admin/applications", labelKey: "adminReview.nav.title", icon: "assignment" },
   { to: "/admin/services", labelKey: "nav.services", icon: "category" },
   { to: "/admin/deliveries", labelKey: "nav.deliveries", icon: "local_shipping" },
   { to: "/admin/staff", labelKey: "nav.staff", icon: "badge" },
