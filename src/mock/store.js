@@ -21,22 +21,24 @@ export function nextId() {
   return "mock-" + idCounter;
 }
 
-export const db = {
-  users: [
-    structuredClone(mockUsers.CITIZEN),
-    structuredClone(mockUsers.ADMIN),
-    structuredClone(mockUsers.AGENT),
-    ...otherAgents.map((agent) => structuredClone(agent)),
-  ],
-  services: structuredClone(mockServices),
-  adminServices: createInitialAdminServices(),
-  applications: createSeedApplications(),
-  credentials: createSeedCredentials(),
-  deliveries: createSeedDeliveries(),
-  notifications: createSeedNotifications(),
-  auditLogs: createSeedAuditLogs(),
-  settings: structuredClone(mockSettings),
-};
+export const db = useMocks
+  ? {
+      users: [
+        structuredClone(mockUsers.CITIZEN),
+        structuredClone(mockUsers.ADMIN),
+        structuredClone(mockUsers.AGENT),
+        ...otherAgents.map((agent) => structuredClone(agent)),
+      ],
+      services: structuredClone(mockServices),
+      adminServices: createInitialAdminServices(),
+      applications: createSeedApplications(),
+      credentials: createSeedCredentials(),
+      deliveries: createSeedDeliveries(),
+      notifications: createSeedNotifications(),
+      auditLogs: createSeedAuditLogs(),
+      settings: structuredClone(mockSettings),
+    }
+  : null;
 
 const validRoles = ["CITIZEN", "ADMIN", "AGENT"];
 let currentMockUser = undefined;
