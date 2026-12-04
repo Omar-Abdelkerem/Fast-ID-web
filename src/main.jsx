@@ -1,61 +1,30 @@
+// main.jsx: starts the React app and wraps it in the 3 Contexts (Language, Toast, Auth) and Router.
+// No React Query, no i18next and no MSW service worker.
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import "./i18n";
-import "./index.css";
-import { ToastProvider } from "@/components";
-import { RootErrorBoundary } from "@/pages/RootErrorBoundary";
-import App from "./App.jsx";
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 30_000,
-      refetchOnWindowFocus: true,
-      retry: (failureCount, error) => {
-        if (error?.status >= 400 && error?.status < 500) {
-          return false;
-        }
-        return failureCount < 2;
-      },
-    },
-    mutations: {
-      retry: false,
-    },
-  },
-});
+import "./styles/index.css";
+import "./styles/fid-dark.css";
+import App from "./App";
+import RootErrorBoundary from "./components/RootErrorBoundary";
+import { AuthProvider } from "./context/AuthContext";
+import { LanguageProvider } from "./context/LanguageContext";
+import { ToastProvider } from "./context/ToastContext";
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
-const isMockMode =
-  (import.meta.env.DEV && import.meta.env.VITE_USE_MOCKS === "true") ||
-  import.meta.env.MODE === "demo";
 
-async function enableMocksIfNeeded() {
-  // Never run or bundle MSW mocks in normal production builds
-  if (isMockMode) {
-    const { worker } = await import("./mocks/browser");
-    await worker.start({
-      onUnhandledRequest: "warn",
-      serviceWorker: {
-        url: `${import.meta.env.BASE_URL}mockServiceWorker.js`,
-      },
-    });
-  }
-}
-
-enableMocksIfNeeded().then(() => {
-  createRoot(document.getElementById("root")).render(
-    <StrictMode>
-      <RootErrorBoundary>
-        <QueryClientProvider client={queryClient}>
-          <ToastProvider>
-            <BrowserRouter basename={basePath}>
+createRoot(document.getElementById("root")).render(
+  <StrictMode>
+    <RootErrorBoundary>
+      <LanguageProvider>
+        <ToastProvider>
+          <BrowserRouter basename={basePath}>
+            <AuthProvider>
               <App />
-            </BrowserRouter>
-          </ToastProvider>
-        </QueryClientProvider>
-      </RootErrorBoundary>
-    </StrictMode>
-  );
-});
+            </AuthProvider>
+          </BrowserRouter>
+        </ToastProvider>
+      </LanguageProvider>
+    </RootErrorBoundary>
+  </StrictMode>
+);

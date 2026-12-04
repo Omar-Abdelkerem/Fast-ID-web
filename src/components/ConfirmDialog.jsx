@@ -1,48 +1,28 @@
-import { useTranslation } from "react-i18next";
-import { Modal } from "./Modal";
-import { Spinner } from "./Spinner";
+// ConfirmDialog.jsx: confirmation popup built on Modal for actions like delete or cancel.
+// Disables closing while isLoading is true so the user does not double-click.
+import { useLanguage } from "../context/LanguageContext";
+import Modal from "./Modal";
 
-export function ConfirmDialog({
-  open,
-  title,
-  message,
-  confirmText,
-  danger = false,
-  isLoading = false,
-  onConfirm,
-  onCancel,
-}) {
-  const { t } = useTranslation("common");
+export function ConfirmDialog({ isOpen, onClose, onConfirm, title, message, isLoading }) {
+  const { t } = useLanguage();
+  const handleSafeClose = isLoading ? () => {} : onClose;
+
+  const footer = (
+    <>
+      <button type="button" onClick={handleSafeClose} disabled={isLoading} className="btn-secondary btn-sm">
+        {t("buttons.cancel")}
+      </button>
+      <button type="button" onClick={onConfirm} disabled={isLoading} className="btn-danger btn-sm">
+        {isLoading ? t("loading") : t("buttons.confirm")}
+      </button>
+    </>
+  );
 
   return (
-    <Modal
-      open={open}
-      onClose={isLoading ? undefined : onCancel}
-      title={title}
-      size="sm"
-      footer={
-        <>
-          <button
-            type="button"
-            className="btn-secondary"
-            disabled={isLoading}
-            onClick={onCancel}
-          >
-            {t("buttons.cancel")}
-          </button>
-          <button
-            type="button"
-            className={danger ? "btn-danger" : "btn-primary"}
-            disabled={isLoading}
-            onClick={onConfirm}
-          >
-            {isLoading ? <Spinner size="sm" /> : null}
-            <span>{confirmText || t("buttons.confirm")}</span>
-          </button>
-        </>
-      }
-    >
-      <p className="text-sm text-espresso">{message}</p>
+    <Modal isOpen={isOpen} onClose={handleSafeClose} title={title} footer={footer} size="sm">
+      <p>{message}</p>
     </Modal>
   );
 }
+
+export default ConfirmDialog;

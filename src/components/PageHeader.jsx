@@ -1,17 +1,16 @@
+// PageHeader.jsx: standard top header for a page (title, optional subtitle and action buttons).
+// Used at the top of almost every page.
+
 export function PageHeader({ title, subtitle, actions }) {
   return (
-    <header className="mb-6 flex flex-col gap-3 border-b border-line pb-4 sm:flex-row sm:items-center sm:justify-between">
-      <div className="min-w-0">
+    <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+      <div>
         <h1 className="page-title">{title}</h1>
-        {subtitle ? (
-          <p className="mt-1 text-sm text-muted">{subtitle}</p>
-        ) : null}
+        {subtitle ? <p className="mt-1 text-sm text-muted">{subtitle}</p> : null}
       </div>
-      {actions ? (
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          {actions}
-        </div>
-      ) : null}
-    </header>
+      {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+    </div>
   );
 }
+
+export default PageHeader;
