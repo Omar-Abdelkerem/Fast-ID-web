@@ -4,8 +4,10 @@
 import axios from "axios";
 
 // The base address comes from an environment variable. Empty means "same site".
+const baseOrigin = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/+$/, "");
+
 const apiClient = axios.create({
-  baseURL: (import.meta.env.VITE_API_BASE_URL || "") + "/api/v1",
+  baseURL: baseOrigin + "/api/v1",
   withCredentials: true, // send the login cookie with every request
   timeout: 30000,
 });
@@ -47,6 +49,16 @@ function handleSuccess(response) {
   return response.data;
 }
 
+// Parses Retry-After header as either seconds ("60") or an HTTP date string.
+function parseRetryAfter(headerValue) {
+  if (!headerValue) return 0;
+  const asSeconds = Number(headerValue);
+  if (!isNaN(asSeconds) && asSeconds > 0) return Math.ceil(asSeconds);
+  const targetMs = Date.parse(headerValue);
+  if (!isNaN(targetMs)) return Math.max(0, Math.ceil((targetMs - Date.now()) / 1000));
+  return 0;
+}
+
 async function handleFailure(error) {
   // No answer at all: the server is down or there is no internet.
   if (!error.response) {
@@ -60,7 +72,7 @@ async function handleFailure(error) {
     details: apiError ? apiError.details : undefined,
     status: error.response.status,
     // Seconds to wait after RATE_LIMITED (the server sends it in the Retry-After header).
-    retryAfter: Number(error.response.headers["retry-after"]) || 0,
+    retryAfter: parseRetryAfter(error.response.headers["retry-after"]),
   };
   // Some requests (like checking the session on start) ask us not to react globally.
   const skipGlobal = error.config && error.config.skipGlobalErrors;

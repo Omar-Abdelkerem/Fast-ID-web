@@ -18,6 +18,8 @@ export function AuthProvider({ children }) {
   const toast = useToast();
   const currentLocation = useRef(location);
   currentLocation.current = location;
+  const translateRef = useRef(t);
+  translateRef.current = t;
 
   async function loadCurrentUser() {
     try {
@@ -48,14 +50,14 @@ export function AuthProvider({ children }) {
     }
     if (error.code === "ACCOUNT_DISABLED") {
       setUser(null);
-      toast.error(t("errors.ACCOUNT_DISABLED"));
+      toast.error(translateRef.current("errors.ACCOUNT_DISABLED"));
       if (path !== "/login") navigate("/login", { replace: true });
       return;
     }
     if (error.code === "RATE_LIMITED") {
       const text = error.retryAfter > 0
-        ? t("errors.RATE_LIMITED_WITH_WAIT").replace("{seconds}", String(error.retryAfter))
-        : t("errors.RATE_LIMITED");
+        ? translateRef.current("errors.RATE_LIMITED_WITH_WAIT").replace("{seconds}", String(error.retryAfter))
+        : translateRef.current("errors.RATE_LIMITED");
       toast.error(text);
     }
   }
