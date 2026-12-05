@@ -1,6 +1,6 @@
 {
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://fast-id-api.vercel.app/api/:path*" },
+    { "source": "/api/v1/:path*", "destination": "https://fast-id-api-production.up.railway.app/api/v1/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

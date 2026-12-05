@@ -8,7 +8,6 @@ import LanguageToggle from "../components/LanguageToggle";
 import ThemeToggle from "../components/ThemeToggle";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
-import DevRoleBar from "../mock/DevRoleBar";
 import { getRoleHome } from "../utils/roles";
 
 export function PublicLayout({ children }) {
@@ -113,7 +112,6 @@ export function PublicLayout({ children }) {
           </div>
         </div>
       </footer>
-      <DevRoleBar />
     </div>
   );
 }

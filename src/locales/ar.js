@@ -13,8 +13,7 @@ const ar = {
   "app.email": "البريد الإلكتروني",
   "app.phone": "الهاتف",
   "app.allRightsReserved": "جميع الحقوق محفوظة لنظام فاست آي دي",
-  "app.devMode": "وضع التطوير",
-  "app.mockRole": "الدور التجريبي",
+
   "app.announcementDismiss": "إغلاق الإعلان",
   "cancel": "إلغاء",
   "save": "حفظ",
@@ -142,7 +141,7 @@ const ar = {
   "pages.devLoginIdentifier": "البريد الإلكتروني أو الرقم القومي",
   "pages.devLoginPassword": "كلمة المرور",
   "pages.devLoginSubmit": "دخول",
-  "pages.devLoginHint": "في الوضع التجريبي: استخدم معرفاً يبدأ بـ admin أو agent أو أي بريد آخر للمواطن.",
+
   "pages.devUiTitle": "مكتبة المكونات المشتركة",
   "pages.devUiSubtitle": "عرض تجريبي لكافة مكونات واجهة النظام في بيئة التطوير.",
   "errors.VALIDATION_ERROR": "يرجى مراجعة البيانات المدخلة والتأكد من صحتها.",

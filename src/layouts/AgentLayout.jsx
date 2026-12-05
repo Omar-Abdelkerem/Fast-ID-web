@@ -7,7 +7,6 @@ import NotificationBell from "../components/NotificationBell";
 import ThemeToggle from "../components/ThemeToggle";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
-import DevRoleBar from "../mock/DevRoleBar";
 
 const agentTabs = [
   { to: "/agent/deliveries", labelKey: "nav.deliveries", icon: "local_shipping" },
@@ -56,7 +55,6 @@ export function AgentLayout({ children }) {
         {children}
       </main>
 
-      <DevRoleBar />
 
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white dark:border-[#2f3670] dark:bg-[#1b2048]">
         <div className="mx-auto flex max-w-2xl items-center justify-around py-2">

@@ -19,8 +19,7 @@ npm run dev
 | Command | Description |
 |---|---|
 | `npm run dev` | Start Vite dev server |
-| `npm run build` | Production build (`VITE_USE_MOCKS` tree-shaken out) |
-| `npm run build:demo` | Static demo build using in-memory mocks (`src/mock/*`) |
+| `npm run build` | Production build (`VITE_API_BASE_URL` empty on Vercel) |
 | `npm run lint` | Run ESLint across the repo |
 | `npm run check:i18n` | Verify 100% key and `{placeholder}` parity between `ar.js` and `en.js` |
 | `npm run preview` | Preview production build locally |
@@ -29,8 +28,7 @@ npm run dev
 
 | Variable | Description |
 |---|---|
-| `VITE_API_BASE_URL` | Backend origin (leave empty for same-origin or when using Vite dev proxy) |
-| `VITE_USE_MOCKS` | `"true"` to serve local in-memory mock data in dev, `"false"` to call the real API |
+| `VITE_API_BASE_URL` | Backend origin with no trailing slash. Leave empty on Vercel, where `vercel.json` proxies `/api/v1` to the backend |
 | `VITE_DEV_PROXY_TARGET` | Optional Vite dev proxy target for `/api` (e.g. `http://localhost:4000`) |
 
 ## Folder Structure
@@ -51,6 +49,5 @@ src/
     shared/         Profile, ChangePassword, Notifications
   utils/            format, validators, nationalId, roles, download
   locales/          ar.js & en.js (1,090 flat keys each)
-  mock/             Plain JS in-memory mock data (used only in dev/demo mock mode)
   styles/           Tailwind CSS + dark mode styles
 ```

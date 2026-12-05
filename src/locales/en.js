@@ -13,8 +13,7 @@ const en = {
   "app.email": "Email",
   "app.phone": "Phone",
   "app.allRightsReserved": "All rights reserved — Fast ID System",
-  "app.devMode": "Development mode",
-  "app.mockRole": "Mock role",
+
   "app.announcementDismiss": "Dismiss announcement",
   "cancel": "Cancel",
   "save": "Save",
@@ -142,7 +141,7 @@ const en = {
   "pages.devLoginIdentifier": "Email or National ID",
   "pages.devLoginPassword": "Password",
   "pages.devLoginSubmit": "Sign in",
-  "pages.devLoginHint": "In mock mode: use an identifier starting with admin or agent, or any other value for citizen.",
+
   "pages.devUiTitle": "Shared UI Kit",
   "pages.devUiSubtitle": "Interactive showcase of shared foundation components (development only).",
   "errors.VALIDATION_ERROR": "Please review your input and fix the highlighted issues.",

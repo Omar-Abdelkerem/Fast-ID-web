@@ -20,6 +20,7 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState({});
   const [errorCode, setErrorCode] = useState("");
+  const [retryAfter, setRetryAfter] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   function validateForm() {
@@ -50,11 +51,15 @@ export default function Login() {
       navigate(getRedirectAfterLogin(searchParams.get("from"), user.role), { replace: true });
     } catch (error) {
       setErrorCode(error.code || "UNKNOWN");
+      setRetryAfter(error.retryAfter || 0);
     }
     setIsSubmitting(false);
   }
 
-  const errorMessage = errorCode ? getErrorText(errorCode, t, "auth.errors.") : "";
+  let errorMessage = errorCode ? getErrorText(errorCode, t, "auth.errors.") : "";
+  if (errorCode === "RATE_LIMITED" && retryAfter > 0) {
+    errorMessage = t("errors.RATE_LIMITED_WITH_WAIT").replace("{seconds}", String(retryAfter));
+  }
 
   return (
     <AuthCard

@@ -8,7 +8,6 @@ import NotificationBell from "../components/NotificationBell";
 import ThemeToggle from "../components/ThemeToggle";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
-import DevRoleBar from "../mock/DevRoleBar";
 
 const citizenLinks = [
   { to: "/applications", labelKey: "nav.applications", icon: "description" },
@@ -114,7 +113,6 @@ export function CitizenLayout({ children }) {
           </main>
         </div>
       </div>
-      <DevRoleBar />
     </div>
   );
 }

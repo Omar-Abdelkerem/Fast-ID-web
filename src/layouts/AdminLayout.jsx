@@ -8,7 +8,6 @@ import NotificationBell from "../components/NotificationBell";
 import ThemeToggle from "../components/ThemeToggle";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
-import DevRoleBar from "../mock/DevRoleBar";
 
 const adminLinks = [
   { to: "/admin", labelKey: "adminDashboard.nav.dashboard", icon: "dashboard", end: true },
@@ -121,7 +120,6 @@ export function AdminLayout({ children }) {
           </main>
         </div>
       </div>
-      <DevRoleBar />
     </div>
   );
 }
