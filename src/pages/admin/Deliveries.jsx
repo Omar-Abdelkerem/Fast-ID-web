@@ -60,8 +60,15 @@ export default function Deliveries() {
   }, [filters, page]);
 
   function handleToggleStatus(status) {
-    const next = filters.statuses.includes(status) ? filters.statuses.filter((s) => s !== status) : [...filters.statuses, status];
+    const next = filters.statuses.includes(status)
+      ? filters.statuses.filter((item) => item !== status)
+      : [...filters.statuses, status];
     setFilters({ ...filters, statuses: next });
+    setPage(1);
+  }
+
+  function updateFilter(patch) {
+    setFilters({ ...filters, ...patch });
     setPage(1);
   }
 
@@ -88,31 +95,42 @@ export default function Deliveries() {
         <div className="grid gap-3 md:grid-cols-4">
           <div>
             <label htmlFor="del-gov" className="label">{t("adminDeliveries.filters.governorate")}</label>
-            <select id="del-gov" className="select" value={filters.governorate} onChange={(e) => { setFilters({ ...filters, governorate: e.target.value }); setPage(1); }}>
+            <select id="del-gov" className="select" value={filters.governorate} onChange={(event) => updateFilter({ governorate: event.target.value })}>
               <option value="">{t("adminDeliveries.filters.all")}</option>
               {governorates.map((gov) => <option key={gov.code} value={gov.code}>{localize(gov.name)}</option>)}
             </select>
           </div>
           <div>
             <label htmlFor="del-agent" className="label">{t("adminDeliveries.filters.agent")}</label>
-            <select id="del-agent" className="select" value={filters.agentId} onChange={(e) => { setFilters({ ...filters, agentId: e.target.value }); setPage(1); }}>
+            <select id="del-agent" className="select" value={filters.agentId} onChange={(event) => updateFilter({ agentId: event.target.value })}>
               <option value="">{t("adminDeliveries.filters.all")}</option>
               {agents.map((agent) => <option key={agent.id} value={agent.id}>{agent.fullName}</option>)}
             </select>
           </div>
           <div>
             <label htmlFor="del-sort" className="label">{t("adminDeliveries.filters.sort")}</label>
-            <select id="del-sort" className="select" value={filters.sort} onChange={(e) => { setFilters({ ...filters, sort: e.target.value }); setPage(1); }}>
+            <select id="del-sort" className="select" value={filters.sort} onChange={(event) => updateFilter({ sort: event.target.value })}>
               <option value="-createdAt">{t("adminDeliveries.filters.newest")}</option>
               <option value="createdAt">{t("adminDeliveries.filters.oldest")}</option>
             </select>
           </div>
           <label className="flex items-end gap-2 pb-2 text-sm font-semibold">
-            <input type="checkbox" checked={filters.unassigned} onChange={(e) => { setFilters({ ...filters, unassigned: e.target.checked }); setPage(1); }} />
+            <input type="checkbox" checked={filters.unassigned} onChange={(event) => updateFilter({ unassigned: event.target.checked })} />
             {t("adminDeliveries.filters.unassigned")}
           </label>
         </div>
-        {hasFilters ? <button type="button" className="btn-secondary btn-sm" onClick={() => { setFilters(emptyFilters); setPage(1); }}>{t("adminDeliveries.filters.clear")}</button> : null}
+        {hasFilters ? (
+          <button
+            type="button"
+            className="btn-secondary btn-sm"
+            onClick={() => {
+              setFilters(emptyFilters);
+              setPage(1);
+            }}
+          >
+            {t("adminDeliveries.filters.clear")}
+          </button>
+        ) : null}
       </section>
 
       {isLoading ? <Spinner /> : null}
