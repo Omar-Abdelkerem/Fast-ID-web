@@ -6,7 +6,7 @@ import StatusBadge from "../../../components/StatusBadge";
 import { useLanguage } from "../../../context/LanguageContext";
 import { formatDateTime, formatMoney } from "../../../utils/format";
 
-export default function StepReview({ service, application, governorates, busyAction, paymentNotEnabled, onEditStep, onPay, onSubmit }) {
+export default function StepReview({ service, application, governorates, busyAction, onEditStep, onPay, onSubmit }) {
   const { language, t, localize } = useLanguage();
   const [isDiscardOpen, setIsDiscardOpen] = useState(false);
   const isBusy = Boolean(busyAction);
@@ -89,7 +89,7 @@ export default function StepReview({ service, application, governorates, busyAct
         ) : <p className="text-sm text-muted">{t("apply.review.noAddress")}</p>}
       </section>
 
-      <section id="payment-section" tabIndex={-1} className="card space-y-3 focus:outline-none focus:ring-2 focus:ring-blue">
+      <section className="card space-y-3">
         <h2 className="text-lg font-bold">{t("apply.review.sections.payment")}</h2>
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <span>{t("apply.review.feeLabel")}: <strong>{payment.status === "NOT_REQUIRED" ? t("apply.review.noFee") : formatMoney(payment.amount, language)}</strong></span>
@@ -97,11 +97,6 @@ export default function StepReview({ service, application, governorates, busyAct
         </div>
         {payment.reference ? <p className="text-xs text-muted">{t("apply.review.paymentReference").replace("{ref}", payment.reference)}</p> : null}
         {payment.paidAt ? <p className="text-xs text-muted">{t("apply.review.paymentDate").replace("{date}", formatDateTime(payment.paidAt, language))}</p> : null}
-        {paymentNotEnabled ? (
-          <p role="alert" className="rounded-xl bg-amber-100 p-2.5 text-xs font-semibold text-warning dark:bg-[#3d3010] dark:text-[#f0c36a]">
-            {t("apply.review.paymentNotEnabled")}
-          </p>
-        ) : null}
         {payment.status === "UNPAID" ? (
           <div className="space-y-2">
             <p className="text-xs text-muted">{t("apply.review.paymentDemoHint")}</p>

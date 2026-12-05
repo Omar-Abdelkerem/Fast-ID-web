@@ -1,5 +1,4 @@
 // Apply.jsx: 4-step citizen application wizard (/apply/:serviceId).
-// Resumes an existing draft (or redirects to an active application), saves drafts, uploads files and submits.
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { createDraftApplication, deleteDraftApplication, getApplication, getApplications, payApplicationMock, submitApplication, updateDraftApplication } from "../../api/applications";
@@ -37,17 +36,23 @@ export default function Apply() {
   const [address, setAddress] = useState({ governorate: "", city: "", addressLine: "", phone: "", notes: "" });
   const [errors, setErrors] = useState({});
   const [missingDocs, setMissingDocs] = useState([]);
-  const [status, setStatus] = useState({ loading: true, saving: false, busyAction: "", paymentNotEnabled: false, errorCode: "" });
+  const [status, setStatus] = useState({ loading: true, saving: false, busyAction: "", errorCode: "" });
 
   function applyDraftToForm(draft) {
     setApplication(draft);
     setAnswers(draft.data || {});
     const saved = draft.deliveryAddress || {};
-    setAddress({ governorate: saved.governorate || "", city: saved.city || "", addressLine: saved.addressLine || "", phone: saved.phone || (user ? user.phone : "") || "", notes: saved.notes || "" });
+    setAddress({
+      governorate: saved.governorate || "",
+      city: saved.city || "",
+      addressLine: saved.addressLine || "",
+      phone: saved.phone || (user ? user.phone : "") || "",
+      notes: saved.notes || "",
+    });
   }
 
   async function loadWizard() {
-    setStatus({ loading: true, saving: false, busyAction: "", paymentNotEnabled: false, errorCode: "" });
+    setStatus({ loading: true, saving: false, busyAction: "", errorCode: "" });
     try {
       const [serviceRes, govRes, activeRes] = await Promise.all([
         getService(serviceId),
@@ -61,29 +66,13 @@ export default function Apply() {
         navigate("/applications/" + existing.id, { replace: true });
         return;
       }
-      let draftRes = null;
-      try {
-        draftRes = existing ? await getApplication(existing.id) : await createDraftApplication(serviceId);
-      } catch (createError) {
-        if (createError.code === "ACTIVE_APPLICATION_EXISTS") {
-          const retryRes = await getApplications({ serviceId: serviceId, status: activeStatuses });
-          const active = (retryRes.data || [])[0];
-          if (active && active.status !== "DRAFT") {
-            navigate("/applications/" + active.id, { replace: true });
-            return;
-          }
-          if (active) draftRes = await getApplication(active.id);
-          else throw createError;
-        } else {
-          throw createError;
-        }
-      }
+      const draftRes = existing ? await getApplication(existing.id) : await createDraftApplication(serviceId);
       applyDraftToForm(draftRes.data);
     } catch (error) {
-      setStatus({ loading: false, saving: false, busyAction: "", paymentNotEnabled: false, errorCode: error.code || "UNKNOWN" });
+      setStatus({ loading: false, saving: false, busyAction: "", errorCode: error.code || "UNKNOWN" });
       return;
     }
-    setStatus({ loading: false, saving: false, busyAction: "", paymentNotEnabled: false, errorCode: "" });
+    setStatus({ loading: false, saving: false, busyAction: "", errorCode: "" });
   }
 
   useEffect(() => {
@@ -91,16 +80,7 @@ export default function Apply() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [serviceId]);
 
-  function handleMutationError(error) {
-    if (error.code === "APPLICATION_NOT_EDITABLE" && application) {
-      toast.error(t("apply.toasts.notEditable"));
-      navigate("/applications/" + application.id, { replace: true });
-      return;
-    }
-    if (error.code === "SERVICE_NOT_AVAILABLE") {
-      setStatus((prev) => ({ ...prev, saving: false, busyAction: "", errorCode: "SERVICE_NOT_AVAILABLE" }));
-      return;
-    }
+  function showApiError(error) {
     toast.error(getErrorText(error.code, t, "apply.errors."));
   }
 
@@ -141,7 +121,7 @@ export default function Apply() {
       setStatus((prev) => ({ ...prev, saving: false }));
       return true;
     } catch (error) {
-      handleMutationError(error);
+      showApiError(error);
       setStatus((prev) => ({ ...prev, saving: false }));
       return false;
     }
@@ -149,8 +129,7 @@ export default function Apply() {
 
   async function handleGoToStep(nextStep) {
     if (status.saving || status.busyAction) return;
-    const isBackward = nextStep < step;
-    if (await saveCurrentStep(nextStep === 4, false, isBackward)) {
+    if (await saveCurrentStep(nextStep === 4, false, nextStep < step)) {
       setErrors({});
       setStep(nextStep);
     }
@@ -163,10 +142,7 @@ export default function Apply() {
       setApplication(res.data);
       toast.success(t("apply.review.toasts.paid"));
     } catch (error) {
-      if (error.code === "PAYMENT_NOT_ENABLED") {
-        setStatus((prev) => ({ ...prev, paymentNotEnabled: true }));
-      }
-      handleMutationError(error);
+      showApiError(error);
     }
     setStatus((prev) => ({ ...prev, busyAction: "" }));
   }
@@ -180,7 +156,7 @@ export default function Apply() {
         navigate("/services", { replace: true });
         return;
       } catch (error) {
-        handleMutationError(error);
+        showApiError(error);
         setStatus((prev) => ({ ...prev, busyAction: "" }));
         return;
       }
@@ -191,30 +167,11 @@ export default function Apply() {
       navigate("/applications/" + res.data.id, { replace: true });
       return;
     } catch (error) {
-      if (error.code === "PAYMENT_NOT_COMPLETED") {
-        const payBox = document.getElementById("payment-section");
-        if (payBox) {
-          payBox.scrollIntoView({ behavior: "smooth", block: "center" });
-          payBox.focus();
-        }
-      } else if (error.code === "MISSING_REQUIRED_DOCUMENTS" && error.details) {
+      if (error.code === "MISSING_REQUIRED_DOCUMENTS" && error.details) {
         setMissingDocs(error.details.map((item) => item.field.replace("attachments.", "")));
         setStep(2);
-      } else if ((error.code === "MISSING_REQUIRED_FIELDS" || error.code === "VALIDATION_ERROR") && error.details) {
-        const fieldErrors = {};
-        let targetStep = 1;
-        for (const item of error.details) {
-          if (item.field && item.field.startsWith("deliveryAddress.")) {
-            fieldErrors[item.field.replace("deliveryAddress.", "")] = getErrorText(item.code, t, "apply.errors.");
-            targetStep = 3;
-          } else if (item.field) {
-            fieldErrors[item.field.replace("data.", "")] = getErrorText(item.code, t, "apply.errors.");
-          }
-        }
-        setErrors(fieldErrors);
-        setStep(targetStep);
       }
-      handleMutationError(error);
+      showApiError(error);
     }
     setStatus((prev) => ({ ...prev, busyAction: "" }));
   }
@@ -233,7 +190,7 @@ export default function Apply() {
       {step === 1 ? <StepDetails fields={service.formSchema.fields} answers={answers} errors={errors} onChange={(key, value) => { setAnswers({ ...answers, [key]: value }); setErrors({ ...errors, [key]: "" }); }} onSaveDraft={() => saveCurrentStep(false, true, false)} isSaving={status.saving} /> : null}
       {step === 2 ? <StepDocuments applicationId={application.id} requirements={service.requiredDocuments} attachments={application.attachments} missingKeys={missingDocs} onAttachmentsChange={(updater) => setApplication((prev) => ({ ...prev, attachments: updater(prev.attachments || []) }))} /> : null}
       {step === 3 ? <StepAddress address={address} governorates={governorates} errors={errors} onChange={(key, value) => { setAddress({ ...address, [key]: value }); setErrors({ ...errors, [key]: "" }); }} onSaveAddress={() => saveCurrentStep(true, true, false)} isSaving={status.saving} /> : null}
-      {step === 4 ? <StepReview service={service} application={application} governorates={governorates} busyAction={status.busyAction} paymentNotEnabled={status.paymentNotEnabled} onEditStep={handleGoToStep} onPay={handlePayClick} onSubmit={handleReviewAction} /> : null}
+      {step === 4 ? <StepReview service={service} application={application} governorates={governorates} busyAction={status.busyAction} onEditStep={handleGoToStep} onPay={handlePayClick} onSubmit={handleReviewAction} /> : null}
       <div className="mt-6 flex items-center justify-between">
         {step > 1 ? <button type="button" disabled={isBusy} onClick={() => handleGoToStep(step - 1)} className="btn-secondary">{t("apply.actions.previous")}</button> : <span />}
         {step < 4 ? <button type="button" disabled={isBusy} onClick={() => handleGoToStep(step + 1)} className="btn-primary">{t("apply.actions.next")}</button> : null}

@@ -1,10 +1,8 @@
-# Fast ID Web
+# Fast ID — Frontend (`Fast-ID-web`)
 
-Frontend web application for the **Fast ID** digital government identity & services graduation project.
-Built with **plain, beginner-friendly React 18**, Vite, Tailwind CSS, Axios, and React Router v6.
+Web application for the **Fast ID** digital government identity & services graduation project (Citizen, Admin, and Delivery Agent portals + Public Services Catalog & QR Verification).
 
-For a beginner-friendly walkthrough in Egyptian Arabic, read [`CODE_GUIDE.md`](./CODE_GUIDE.md).
-For teammates rebasing older branches, read [`MIGRATION_NOTES.md`](./MIGRATION_NOTES.md).
+Built with **React 18**, **Vite**, **Tailwind CSS**, **Axios**, and **React Router v6**.
 
 ## Quick Start
 
@@ -18,36 +16,31 @@ npm run dev
 
 | Command | Description |
 |---|---|
-| `npm run dev` | Start Vite dev server |
-| `npm run build` | Production build (`VITE_API_BASE_URL` empty on Vercel) |
-| `npm run lint` | Run ESLint across the repo |
-| `npm run check:i18n` | Verify 100% key and `{placeholder}` parity between `ar.js` and `en.js` |
+| `npm run dev` | Start Vite development server |
+| `npm run build` | Build for production |
+| `npm run lint` | Run ESLint |
+| `npm run check:i18n` | Verify `ar.js` and `en.js` locale parity |
 | `npm run preview` | Preview production build locally |
 
 ## Environment Variables (`.env`)
 
 | Variable | Description |
 |---|---|
-| `VITE_API_BASE_URL` | Backend origin with no trailing slash. Leave empty on Vercel, where `vercel.json` proxies `/api/v1` to the backend |
-| `VITE_DEV_PROXY_TARGET` | Optional Vite dev proxy target for `/api` (e.g. `http://localhost:4000`) |
+| `VITE_API_BASE_URL` | Backend origin (leave empty on Vercel where `vercel.json` proxies `/api/v1`) |
+| `VITE_DEV_PROXY_TARGET` | Optional local backend target for Vite dev proxy (e.g. `http://localhost:4000`) |
 
-## Folder Structure
+## Project Structure
 
 ```text
 src/
-  main.jsx          App entry (3 Contexts + BrowserRouter + RootErrorBoundary)
-  App.jsx           All 29 routes in one explicit list
-  api/              Thin Axios modules (one file per API group)
+  main.jsx          App entry (Providers + Router)
+  App.jsx           Application routes
+  api/              Axios API modules
   context/          AuthContext, LanguageContext, ToastContext
-  components/       Small shared UI components (Spinner, Modal, Pagination, StatusBadge, ...)
+  components/       Shared UI components
   layouts/          PublicLayout, CitizenLayout, AdminLayout, AgentLayout, RoleLayout
-  pages/
-    public/         Landing, Services, ServiceDetail, Login, Register, Forgot/ResetPassword, Verify, VerifyResult
-    citizen/        Applications, ApplicationDetail, Apply (4-step wizard), Credentials
-    admin/          Dashboard, ReviewQueue, ReviewDetail, ServicesList, ServiceEditor, Deliveries, Staff, Citizens, AuditLogs, Settings
-    agent/          MyDeliveries, DeliveryDetail
-    shared/         Profile, ChangePassword, Notifications
-  utils/            format, validators, nationalId, roles, download
-  locales/          ar.js & en.js (1,090 flat keys each)
-  styles/           Tailwind CSS + dark mode styles
+  pages/            Public, Citizen, Admin, Agent, and Shared pages
+  utils/            Formatting, validation, role routing, and file download helpers
+  locales/          Arabic (ar.js) and English (en.js) translations
+  styles/           Tailwind CSS & theme styles
 ```

@@ -66,16 +66,7 @@ export default function NotificationBell() {
         window.removeEventListener("fastid:notifications-changed", handleSync);
       };
     }
-    let hasConnectedOnce = false;
     const stream = new EventSource(getNotificationsStreamUrl(), { withCredentials: true });
-    stream.addEventListener("open", () => {
-      if (hasConnectedOnce) {
-        loadUnreadCount();
-        loadLatest();
-        window.dispatchEvent(new CustomEvent("fastid:notifications-changed"));
-      }
-      hasConnectedOnce = true;
-    });
     stream.addEventListener("notification", (event) => {
       try {
         const incoming = JSON.parse(event.data);

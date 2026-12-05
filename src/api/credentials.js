@@ -1,11 +1,6 @@
-// credentials.js: citizen digital credentials list and single-credential lookup.
-// Used by the citizen Credentials page.
+// credentials.js: fetches the citizen's digital credentials.
 import apiClient from "./client";
 
 export function getCredentials() {
   return apiClient.get("/credentials");
-}
-
-export function getCredential(id) {
-  return apiClient.get("/credentials/" + id);
 }

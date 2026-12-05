@@ -1,5 +1,4 @@
-// RootErrorBoundary.jsx: catches unexpected React crashes and shows a safe reload screen.
-// This is the ONE class component allowed by React (error boundaries cannot be function components).
+// RootErrorBoundary.jsx: catches unexpected React crashes and shows a reload screen.
 import { Component } from "react";
 import ar from "../locales/ar";
 import en from "../locales/en";
@@ -15,16 +14,8 @@ export default class RootErrorBoundary extends Component {
   }
 
   render() {
-    if (!this.state.hasError) {
-      return this.props.children;
-    }
-    let language = "ar";
-    try {
-      if (localStorage.getItem("fastid_lang") === "en") language = "en";
-    } catch {
-      // Ignore storage errors in private browsing mode.
-    }
-    const dict = language === "en" ? en : ar;
+    if (!this.state.hasError) return this.props.children;
+    const dict = localStorage.getItem("fastid_lang") === "en" ? en : ar;
 
     return (
       <main className="flex min-h-screen items-center justify-center bg-page p-6">

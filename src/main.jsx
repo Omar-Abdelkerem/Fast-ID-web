@@ -1,5 +1,4 @@
-// main.jsx: starts the React app and wraps it in the 3 Contexts (Language, Toast, Auth) and Router.
-// Uses plain React only — no external state, form, translation or service-worker libraries.
+// main.jsx: starts the React app and wraps it in the Context providers and Router.
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
