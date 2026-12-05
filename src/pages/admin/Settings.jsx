@@ -62,7 +62,10 @@ export default function Settings() {
   async function handleFormSubmit(event) {
     event.preventDefault();
     const found = validateForm();
-    if (Object.keys(found).length > 0) { setErrors(found); return; }
+    if (Object.keys(found).length > 0) {
+      setErrors(found);
+      return;
+    }
 
     const changes = {};
     const email = form.supportEmail.trim() || null;
@@ -72,7 +75,10 @@ export default function Settings() {
     if (phone !== saved.supportPhone) changes.supportPhone = phone;
     if (JSON.stringify(announcement) !== JSON.stringify(saved.announcement)) changes.announcement = announcement;
 
-    if (Object.keys(changes).length === 0) { toast.info(t("adminDashboard.settings.noChanges")); return; }
+    if (Object.keys(changes).length === 0) {
+      toast.info(t("adminDashboard.settings.noChanges"));
+      return;
+    }
     setIsSaving(true);
     try {
       const result = await updateSettings(changes);
@@ -87,7 +93,15 @@ export default function Settings() {
   if (isLoading) return <Spinner />;
   if (errorCode) return <ErrorMessage code={errorCode} onRetry={loadSettings} />;
 
-  const previewText = form.noAnnouncement ? "" : (language === "en" ? form.announcementEn : form.announcementAr);
+  let previewText = "";
+  if (!form.noAnnouncement) {
+    previewText = language === "en" ? form.announcementEn : form.announcementAr;
+  }
+
+  function updateField(fieldName, value) {
+    setForm({ ...form, [fieldName]: value });
+    setErrors({ ...errors, [fieldName]: "" });
+  }
 
   return (
     <div className="mx-auto max-w-2xl">
@@ -96,26 +110,60 @@ export default function Settings() {
 
       <form onSubmit={handleFormSubmit} noValidate className="card space-y-4">
         <FormField id="supportEmail" label={t("adminDashboard.settings.supportEmail")} hint={t("adminDashboard.settings.emptyHint")} error={errors.supportEmail}>
-          <input id="supportEmail" type="email" dir="ltr" className="input text-start" value={form.supportEmail} onChange={(e) => { setForm({ ...form, supportEmail: e.target.value }); setErrors({ ...errors, supportEmail: "" }); }} />
+          <input
+            id="supportEmail"
+            type="email"
+            dir="ltr"
+            className="input text-start"
+            value={form.supportEmail}
+            onChange={(event) => updateField("supportEmail", event.target.value)}
+          />
         </FormField>
         <FormField id="supportPhone" label={t("adminDashboard.settings.supportPhone")} hint={t("adminDashboard.settings.emptyHint")} error={errors.supportPhone}>
-          <input id="supportPhone" type="tel" dir="ltr" className="input text-start" value={form.supportPhone} onChange={(e) => { setForm({ ...form, supportPhone: e.target.value }); setErrors({ ...errors, supportPhone: "" }); }} />
+          <input
+            id="supportPhone"
+            type="tel"
+            dir="ltr"
+            className="input text-start"
+            value={form.supportPhone}
+            onChange={(event) => updateField("supportPhone", event.target.value)}
+          />
         </FormField>
 
         <fieldset className="space-y-3">
           <legend className="label">{t("adminDashboard.settings.announcement")}</legend>
           <label className="flex items-center gap-2 text-sm font-semibold">
-            <input type="checkbox" checked={form.noAnnouncement} onChange={(e) => setForm({ ...form, noAnnouncement: e.target.checked })} />
+            <input
+              type="checkbox"
+              checked={form.noAnnouncement}
+              onChange={(event) => setForm({ ...form, noAnnouncement: event.target.checked })}
+            />
             {t("adminDashboard.settings.noAnnouncement")}
           </label>
           {!form.noAnnouncement ? (
             <>
               <p className="text-xs text-muted">{t("adminDashboard.settings.bothLanguages")}</p>
               <FormField id="annAr" label={t("adminDashboard.settings.announcement") + " (" + t("adminDashboard.settings.arabic") + ")"} error={errors.announcementAr}>
-                <textarea id="annAr" dir="rtl" rows={2} maxLength={400} className="textarea" value={form.announcementAr} onChange={(e) => setForm({ ...form, announcementAr: e.target.value })} />
+                <textarea
+                  id="annAr"
+                  dir="rtl"
+                  rows={2}
+                  maxLength={300}
+                  className="textarea"
+                  value={form.announcementAr}
+                  onChange={(event) => updateField("announcementAr", event.target.value)}
+                />
               </FormField>
               <FormField id="annEn" label={t("adminDashboard.settings.announcement") + " (" + t("adminDashboard.settings.english") + ")"} error={errors.announcementEn}>
-                <textarea id="annEn" dir="ltr" rows={2} maxLength={400} className="textarea" value={form.announcementEn} onChange={(e) => setForm({ ...form, announcementEn: e.target.value })} />
+                <textarea
+                  id="annEn"
+                  dir="ltr"
+                  rows={2}
+                  maxLength={300}
+                  className="textarea"
+                  value={form.announcementEn}
+                  onChange={(event) => updateField("announcementEn", event.target.value)}
+                />
               </FormField>
             </>
           ) : null}
@@ -123,7 +171,13 @@ export default function Settings() {
 
         <div>
           <p className="label">{t("adminDashboard.settings.preview")}</p>
-          {previewText ? <div role="status" className="rounded-xl bg-amber-100 p-3 text-sm text-warning dark:bg-[#3d3010] dark:text-[#f0c36a]">{previewText}</div> : <p className="text-sm text-muted">{t("adminDashboard.settings.noPreview")}</p>}
+          {previewText ? (
+            <div role="status" className="rounded-xl bg-amber-100 p-3 text-sm text-warning dark:bg-[#3d3010] dark:text-[#f0c36a]">
+              {previewText}
+            </div>
+          ) : (
+            <p className="text-sm text-muted">{t("adminDashboard.settings.noPreview")}</p>
+          )}
         </div>
 
         <button type="submit" className="btn-primary" disabled={isSaving}>
