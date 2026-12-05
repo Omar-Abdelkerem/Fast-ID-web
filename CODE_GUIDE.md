@@ -26,7 +26,6 @@ src/
     shared/         صفحات مشتركة لكل المسجلين (Profile, ChangePassword, Notifications)
   utils/            دوال JS عادية (format, validators, nationalId, roles, download)
   locales/          ملفين ترجمة عاديين: ar.js و en.js
-  mock/             بيانات تجريبية بتشتغل بس لما VITE_USE_MOCKS=true
   styles/           ملفات الـ CSS (Tailwind + Dark Mode)
 ```
 

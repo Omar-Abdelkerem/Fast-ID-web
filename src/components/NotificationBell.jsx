@@ -6,7 +6,6 @@ import { getNotifications, getNotificationsStreamUrl, getUnreadCount, markAllNot
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useToast } from "../context/ToastContext";
-import { useMocks } from "../mock/store";
 import { getNotificationLink } from "../utils/roles";
 import NotificationDropdown from "./NotificationDropdown";
 
@@ -23,7 +22,7 @@ export default function NotificationBell() {
   const [isLoading, setIsLoading] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [hasError, setHasError] = useState(false);
-  const [usePolling, setUsePolling] = useState(useMocks || typeof EventSource === "undefined");
+  const [usePolling, setUsePolling] = useState(typeof EventSource === "undefined");
 
   const isAllowed = Boolean(user && !user.mustChangePassword);
   const userId = user ? user.id : "";
@@ -54,7 +53,7 @@ export default function NotificationBell() {
     if (!isAllowed) {
       setUnreadCount(0);
       setItems([]);
-      if (!useMocks && typeof EventSource !== "undefined") setUsePolling(false);
+      if (typeof EventSource !== "undefined") setUsePolling(false);
       return;
     }
     loadUnreadCount();
@@ -72,6 +71,7 @@ export default function NotificationBell() {
     stream.addEventListener("open", () => {
       if (hasConnectedOnce) {
         loadUnreadCount();
+        loadLatest();
         window.dispatchEvent(new CustomEvent("fastid:notifications-changed"));
       }
       hasConnectedOnce = true;
@@ -87,9 +87,10 @@ export default function NotificationBell() {
         // Ignore malformed event payloads.
       }
     });
+    // A dropped connection is retried by the browser itself. CLOSED means the server refused
+    // the stream (401, 429...), so we poll instead.
     stream.onerror = () => {
-      stream.close();
-      setUsePolling(true);
+      if (stream.readyState === EventSource.CLOSED) setUsePolling(true);
     };
     return () => {
       stream.close();

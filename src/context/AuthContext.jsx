@@ -26,12 +26,20 @@ export function AuthProvider({ children }) {
       const result = await getMe({ skipGlobalErrors: true });
       setUser(result.data);
       return result.data;
-    } catch {
+    } catch (error) {
+      if (error.code === "ACCOUNT_DISABLED") signOutDisabledAccount();
       setUser(null);
       return null;
     } finally {
       setIsLoading(false);
     }
+  }
+
+  function signOutDisabledAccount() {
+    setUser(null);
+    toast.error(translateRef.current("errors.ACCOUNT_DISABLED"));
+    // Logout is public and always clears the cookie; a failure here changes nothing for the user.
+    logoutUser().catch(() => {});
   }
 
   function handleGlobalError(error) {
@@ -49,8 +57,7 @@ export function AuthProvider({ children }) {
       return;
     }
     if (error.code === "ACCOUNT_DISABLED") {
-      setUser(null);
-      toast.error(translateRef.current("errors.ACCOUNT_DISABLED"));
+      signOutDisabledAccount();
       if (path !== "/login") navigate("/login", { replace: true });
       return;
     }

@@ -1,16 +1,14 @@
 // settings.js: public site settings (announcement, support email/phone) and admin update.
 // Used by PublicLayout and the admin Settings page.
 import apiClient from "./client";
-import { useMocks } from "../mock/store";
-import { mockGetSettings } from "../mock/catalogMock";
-import { mockUpdateSettings } from "../mock/adminOpsMock";
 
-export function getSettings() {
-  if (useMocks) return mockGetSettings();
-  return apiClient.get("/settings", { skipGlobalErrors: true });
+// The public answer is cached for 60 seconds. The admin form passes { fresh: true } so that it
+// always shows what was last saved.
+export function getSettings(options) {
+  const params = options && options.fresh ? { _: Date.now() } : undefined;
+  return apiClient.get("/settings", { params: params, skipGlobalErrors: true });
 }
 
 export function updateSettings(body) {
-  if (useMocks) return mockUpdateSettings(body);
   return apiClient.patch("/admin/settings", body);
 }

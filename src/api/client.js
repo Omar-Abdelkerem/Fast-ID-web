@@ -21,8 +21,8 @@ export function setGlobalErrorHandler(handlerFunction) {
 
 const globalCodes = ["UNAUTHENTICATED", "PASSWORD_CHANGE_REQUIRED", "ACCOUNT_DISABLED", "RATE_LIMITED"];
 
-// Called by handleFailure (and by mock mode) to react to app-wide errors.
-export function notifyGlobalError(simpleError) {
+// Called by handleFailure to react to app-wide errors.
+function notifyGlobalError(simpleError) {
   if (globalErrorHandler && globalCodes.includes(simpleError.code)) {
     globalErrorHandler(simpleError);
   }

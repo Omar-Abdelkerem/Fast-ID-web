@@ -26,7 +26,7 @@ export default function Settings() {
     setIsLoading(true);
     setErrorCode("");
     try {
-      const result = await getSettings();
+      const result = await getSettings({ fresh: true });
       const data = result.data;
       setSaved(data);
       setForm({

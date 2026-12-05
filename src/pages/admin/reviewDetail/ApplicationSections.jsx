@@ -8,7 +8,7 @@ import { formatDate, formatDateTime, formatMoney } from "../../../utils/format";
 export default function ApplicationSections({ application, fields, onPreviewAttachment, isPreviewing }) {
   const { language, t, localize } = useLanguage();
   const { citizen, decision, credential, payment, deliveryAddress } = application;
-  const delivery = application.deliveryRecord || application.delivery;
+  const delivery = application.deliveryRecord;
 
   function formatAnswer(key, value) {
     const field = fields.find((item) => item.key === key);
