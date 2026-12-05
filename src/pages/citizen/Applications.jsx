@@ -124,15 +124,34 @@ export default function Applications() {
           <li key={application.id}>
             <Link to={application.status === "DRAFT" ? "/apply/" + application.service.id : "/applications/" + application.id} className="card block transition-shadow hover:shadow-md">
               <div className="flex flex-wrap items-start justify-between gap-2">
-                <div><p className="font-bold">{localize(application.service.name)}</p><p dir="ltr" className="text-start text-xs text-muted">{application.applicationNumber}</p></div>
+                <div>
+                  <p className="font-bold">{localize(application.service.name)}</p>
+                  <p dir="ltr" className="text-start text-xs text-muted">{application.applicationNumber}</p>
+                </div>
                 <StatusBadge kind="application" value={application.status} />
               </div>
               <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm">
-                {application.submittedAt ? <div className="flex gap-1"><dt className="text-muted">{t("applications.fields.submittedAt")}:</dt><dd>{formatDate(application.submittedAt, language)}</dd></div> : null}
-                {application.dueAt ? (
-                  <div className="flex items-center gap-1"><dt className="text-muted">{t("applications.fields.dueAt")}:</dt><dd>{formatDate(application.dueAt, language)}</dd>{application.isOverdue ? <span className="badge bg-red-100 text-danger dark:bg-[#4a1f24] dark:text-[#ff8a80]">{t("applications.overdue")}</span> : null}</div>
+                {application.submittedAt ? (
+                  <div className="flex gap-1">
+                    <dt className="text-muted">{t("applications.fields.submittedAt")}:</dt>
+                    <dd>{formatDate(application.submittedAt, language)}</dd>
+                  </div>
                 ) : null}
-                <div className="flex gap-1"><dt className="text-muted">{t("applications.fields.payment")}:</dt><dd><StatusBadge kind="payment" value={application.payment.status} /></dd></div>
+                {application.dueAt ? (
+                  <div className="flex items-center gap-1">
+                    <dt className="text-muted">{t("applications.fields.dueAt")}:</dt>
+                    <dd>{formatDate(application.dueAt, language)}</dd>
+                    {application.isOverdue ? (
+                      <span className="badge bg-red-100 text-danger dark:bg-[#4a1f24] dark:text-[#ff8a80]">
+                        {t("applications.overdue")}
+                      </span>
+                    ) : null}
+                  </div>
+                ) : null}
+                <div className="flex gap-1">
+                  <dt className="text-muted">{t("applications.fields.payment")}:</dt>
+                  <dd><StatusBadge kind="payment" value={application.payment.status} /></dd>
+                </div>
               </dl>
               {application.status === "DRAFT" ? <p className="mt-2 text-sm font-semibold text-blue dark:text-[#8da0ff]">{t("applications.list.continue")}</p> : null}
             </Link>

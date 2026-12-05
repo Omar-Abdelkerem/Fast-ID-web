@@ -53,9 +53,19 @@ export default function Citizens() {
   function handleSearchSubmit(event) {
     event.preventDefault();
     const clean = searchInput.trim();
-    if (clean && (clean.length < 3 || clean.length > 100)) { setSearchError(t("adminPeople.citizens.searchHint")); return; }
+    if (clean && (clean.length < 3 || clean.length > 100)) {
+      setSearchError(t("adminPeople.citizens.searchHint"));
+      return;
+    }
     setSearchError("");
     setQueryText(clean);
+    setPage(1);
+  }
+
+  function handleResetFilters() {
+    setSearchInput("");
+    setQueryText("");
+    setIsActiveFilter("");
     setPage(1);
   }
 
@@ -82,12 +92,29 @@ export default function Citizens() {
       <form onSubmit={handleSearchSubmit} className="card mb-4 grid gap-3 md:grid-cols-3">
         <div>
           <label htmlFor="citizen-q" className="label">{t("adminPeople.filters.search")}</label>
-          <input id="citizen-q" className="input" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} />
-          {searchError ? <p className="field-error">{searchError}</p> : <p className="mt-1 text-xs text-muted">{t("adminPeople.citizens.searchHint")}</p>}
+          <input
+            id="citizen-q"
+            className="input"
+            value={searchInput}
+            onChange={(event) => setSearchInput(event.target.value)}
+          />
+          {searchError ? (
+            <p className="field-error">{searchError}</p>
+          ) : (
+            <p className="mt-1 text-xs text-muted">{t("adminPeople.citizens.searchHint")}</p>
+          )}
         </div>
         <div>
           <label htmlFor="citizen-active" className="label">{t("adminPeople.filters.status")}</label>
-          <select id="citizen-active" className="select" value={isActiveFilter} onChange={(e) => { setIsActiveFilter(e.target.value); setPage(1); }}>
+          <select
+            id="citizen-active"
+            className="select"
+            value={isActiveFilter}
+            onChange={(event) => {
+              setIsActiveFilter(event.target.value);
+              setPage(1);
+            }}
+          >
             <option value="">{t("adminPeople.filters.all")}</option>
             <option value="true">{t("adminPeople.active")}</option>
             <option value="false">{t("adminPeople.inactive")}</option>
@@ -96,7 +123,7 @@ export default function Citizens() {
         <div className="flex items-end gap-2">
           <button type="submit" className="btn-primary btn-sm">{t("adminPeople.filters.apply")}</button>
           {queryText || isActiveFilter ? (
-            <button type="button" className="btn-secondary btn-sm" onClick={() => { setSearchInput(""); setQueryText(""); setIsActiveFilter(""); setPage(1); }}>
+            <button type="button" className="btn-secondary btn-sm" onClick={handleResetFilters}>
               {t("adminPeople.filters.reset")}
             </button>
           ) : null}
@@ -112,9 +139,12 @@ export default function Citizens() {
           <table className="table">
             <thead>
               <tr>
-                <th>{t("adminPeople.staff.fullName")}</th><th>{t("adminPeople.citizens.nationalId")}</th>
-                <th>{t("adminPeople.staff.email")}</th><th>{t("adminPeople.staff.phone")}</th>
-                <th>{t("adminPeople.created")}</th><th>{t("adminPeople.filters.status")}</th>
+                <th>{t("adminPeople.staff.fullName")}</th>
+                <th>{t("adminPeople.citizens.nationalId")}</th>
+                <th>{t("adminPeople.staff.email")}</th>
+                <th>{t("adminPeople.staff.phone")}</th>
+                <th>{t("adminPeople.created")}</th>
+                <th>{t("adminPeople.filters.status")}</th>
               </tr>
             </thead>
             <tbody>

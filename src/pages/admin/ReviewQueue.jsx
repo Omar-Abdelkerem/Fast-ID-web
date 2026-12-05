@@ -119,9 +119,15 @@ export default function ReviewQueue() {
           <table className="table">
             <thead>
               <tr>
-                <th>{t("adminReview.columns.number")}</th><th>{t("adminReview.columns.service")}</th><th>{t("adminReview.columns.citizen")}</th>
-                <th>{t("adminReview.columns.governorate")}</th><th>{t("adminReview.columns.status")}</th><th>{t("adminReview.columns.submitted")}</th>
-                <th>{t("adminReview.columns.due")}</th><th>{t("adminReview.columns.payment")}</th><th>{t("adminReview.columns.delivery")}</th>
+                <th>{t("adminReview.columns.number")}</th>
+                <th>{t("adminReview.columns.service")}</th>
+                <th>{t("adminReview.columns.citizen")}</th>
+                <th>{t("adminReview.columns.governorate")}</th>
+                <th>{t("adminReview.columns.status")}</th>
+                <th>{t("adminReview.columns.submitted")}</th>
+                <th>{t("adminReview.columns.due")}</th>
+                <th>{t("adminReview.columns.payment")}</th>
+                <th>{t("adminReview.columns.delivery")}</th>
               </tr>
             </thead>
             <tbody>

@@ -55,9 +55,23 @@ export default function Staff() {
   function handleSearchSubmit(event) {
     event.preventDefault();
     const clean = searchInput.trim();
-    if (clean && (clean.length < 2 || clean.length > 100)) { setSearchError(t("adminPeople.filters.searchHint")); return; }
+    if (clean && (clean.length < 2 || clean.length > 100)) {
+      setSearchError(t("adminPeople.filters.searchHint"));
+      return;
+    }
     setSearchError("");
     setFilters({ ...filters, q: clean });
+    setPage(1);
+  }
+
+  function updateFilter(patch) {
+    setFilters({ ...filters, ...patch });
+    setPage(1);
+  }
+
+  function handleResetFilters() {
+    setSearchInput("");
+    setFilters({ q: "", role: "", isActive: "", sort: "" });
     setPage(1);
   }
 
@@ -75,12 +89,16 @@ export default function Staff() {
       <form onSubmit={handleSearchSubmit} className="card mb-4 grid gap-3 md:grid-cols-5">
         <div className="md:col-span-2">
           <label htmlFor="staff-q" className="label">{t("adminPeople.filters.search")}</label>
-          <input id="staff-q" className="input" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} />
-          {searchError ? <p className="field-error">{searchError}</p> : <p className="mt-1 text-xs text-muted">{t("adminPeople.filters.searchHint")}</p>}
+          <input id="staff-q" className="input" value={searchInput} onChange={(event) => setSearchInput(event.target.value)} />
+          {searchError ? (
+            <p className="field-error">{searchError}</p>
+          ) : (
+            <p className="mt-1 text-xs text-muted">{t("adminPeople.filters.searchHint")}</p>
+          )}
         </div>
         <div>
           <label htmlFor="staff-role" className="label">{t("adminPeople.filters.role")}</label>
-          <select id="staff-role" className="select" value={filters.role} onChange={(e) => { setFilters({ ...filters, role: e.target.value }); setPage(1); }}>
+          <select id="staff-role" className="select" value={filters.role} onChange={(event) => updateFilter({ role: event.target.value })}>
             <option value="">{t("adminPeople.filters.all")}</option>
             <option value="ADMIN">{t("adminPeople.roles.ADMIN")}</option>
             <option value="AGENT">{t("adminPeople.roles.AGENT")}</option>
@@ -88,7 +106,7 @@ export default function Staff() {
         </div>
         <div>
           <label htmlFor="staff-active" className="label">{t("adminPeople.filters.status")}</label>
-          <select id="staff-active" className="select" value={filters.isActive} onChange={(e) => { setFilters({ ...filters, isActive: e.target.value }); setPage(1); }}>
+          <select id="staff-active" className="select" value={filters.isActive} onChange={(event) => updateFilter({ isActive: event.target.value })}>
             <option value="">{t("adminPeople.filters.all")}</option>
             <option value="true">{t("adminPeople.active")}</option>
             <option value="false">{t("adminPeople.inactive")}</option>
@@ -96,7 +114,7 @@ export default function Staff() {
         </div>
         <div>
           <label htmlFor="staff-sort" className="label">{t("adminPeople.filters.sort")}</label>
-          <select id="staff-sort" className="select" value={filters.sort} onChange={(e) => { setFilters({ ...filters, sort: e.target.value }); setPage(1); }}>
+          <select id="staff-sort" className="select" value={filters.sort} onChange={(event) => updateFilter({ sort: event.target.value })}>
             <option value="">{t("adminPeople.filters.newest")}</option>
             <option value="createdAt">{t("adminPeople.filters.oldest")}</option>
             <option value="fullName">{t("adminPeople.filters.nameAsc")}</option>
@@ -105,7 +123,11 @@ export default function Staff() {
         </div>
         <div className="flex gap-2 md:col-span-5">
           <button type="submit" className="btn-primary btn-sm">{t("adminPeople.filters.apply")}</button>
-          {hasFilters ? <button type="button" className="btn-secondary btn-sm" onClick={() => { setSearchInput(""); setFilters({ q: "", role: "", isActive: "", sort: "" }); setPage(1); }}>{t("adminPeople.filters.reset")}</button> : null}
+          {hasFilters ? (
+            <button type="button" className="btn-secondary btn-sm" onClick={handleResetFilters}>
+              {t("adminPeople.filters.reset")}
+            </button>
+          ) : null}
         </div>
       </form>
 
@@ -118,9 +140,14 @@ export default function Staff() {
           <table className="table">
             <thead>
               <tr>
-                <th>{t("adminPeople.staff.fullName")}</th><th>{t("adminPeople.staff.email")}</th><th>{t("adminPeople.staff.phone")}</th>
-                <th>{t("adminPeople.staff.role")}</th><th>{t("adminPeople.staff.governorate")}</th><th>{t("adminPeople.filters.status")}</th>
-                <th>{t("adminPeople.created")}</th><th>{t("adminPeople.actions")}</th>
+                <th>{t("adminPeople.staff.fullName")}</th>
+                <th>{t("adminPeople.staff.email")}</th>
+                <th>{t("adminPeople.staff.phone")}</th>
+                <th>{t("adminPeople.staff.role")}</th>
+                <th>{t("adminPeople.staff.governorate")}</th>
+                <th>{t("adminPeople.filters.status")}</th>
+                <th>{t("adminPeople.created")}</th>
+                <th>{t("adminPeople.actions")}</th>
               </tr>
             </thead>
             <tbody>
