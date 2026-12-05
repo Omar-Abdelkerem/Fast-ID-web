@@ -146,10 +146,6 @@
     unicode-bidi: isolate;
     display: inline-block;
   }
-
-  .brand-gradient {
-    background: linear-gradient(135deg, #232963 0%, #34449e 55%, #4966f0 100%);
-  }
 }
 
 /* red text (required stars, errors) must stay readable on the dark background */
